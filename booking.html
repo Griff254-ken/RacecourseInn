@@ -9,6 +9,131 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    [hidden] { display: none !important; }
+
+    .booking-section { padding: 0 0 clamp(80px, 10vw, 130px); }
+    .bk-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(36px, 6vw, 80px); align-items: start; }
+    .bk-main { min-width: 0; }
+
+    /* Progress */
+    .bk-steps { list-style: none; display: flex; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+    .bk-steps li { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px 0 16px; font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .bk-steps li .num { width: 28px; height: 28px; flex-shrink: 0; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font-size: 0.72rem; letter-spacing: 0; }
+    .bk-steps li.active { color: var(--gold-soft); border-bottom-color: var(--gold); }
+    .bk-steps li.active .num { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+    .bk-steps li.done { color: var(--ivory); cursor: pointer; }
+    .bk-steps li.done .num { border-color: var(--gold); color: var(--gold); }
+    .bk-step-count { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.24em; text-transform: uppercase; margin-bottom: 10px; }
+    .bk-title { font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 4vw, 3rem); line-height: 1.1; margin-bottom: 34px; }
+
+    /* Steps and fields */
+    .bk-step { display: grid; gap: 30px; }
+    .bk-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    .bk-fieldset legend { font-size: 0.66rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; padding: 0; }
+    .bk-fieldset legend small { color: var(--muted); letter-spacing: 0.04em; text-transform: none; font-size: 0.8rem; }
+    .bk-note { color: var(--muted); font-size: 0.85rem; margin-top: 12px; }
+    .err { color: #e8a58f; font-size: 0.82rem; min-height: 1.2em; margin-top: 6px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .phone-row { display: grid; grid-template-columns: minmax(150px, 0.8fr) 1.4fr; gap: 24px; }
+
+    .bk-presets { display: flex; gap: 10px; flex-wrap: wrap; }
+    .bk-chip { min-height: 44px; padding: 0 18px; background: none; border: 1px solid var(--line); color: var(--gold-soft); font: inherit; font-size: 0.8rem; letter-spacing: 0.06em; cursor: pointer; transition: border-color .3s, background .3s; }
+    .bk-chip:hover { border-color: var(--gold); background: rgba(201, 164, 100, 0.08); }
+
+    /* Room cards */
+    .bk-rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .bk-room { position: relative; display: block; cursor: pointer; }
+    .bk-room input { position: absolute; opacity: 0; pointer-events: none; }
+    .bk-room-body { display: grid; gap: 12px; height: 100%; padding: 26px; border: 1px solid var(--line); background: var(--ink-2); transition: border-color .35s, background .35s, box-shadow .35s; }
+    .bk-room-body strong { font-family: var(--serif); font-weight: 500; font-size: 1.7rem; line-height: 1.1; }
+    .bk-room-body > span { color: var(--muted); font-size: 0.92rem; }
+    .bk-room-body em { font-style: normal; color: var(--gold-soft); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; }
+    .bk-room:hover .bk-room-body { border-color: rgba(201, 164, 100, 0.5); }
+    .bk-room input:checked + .bk-room-body { border-color: var(--gold); background: var(--ink-3); box-shadow: inset 0 0 0 1px var(--gold); }
+    .bk-room input:focus-visible + .bk-room-body { outline: 2px solid var(--gold-soft); outline-offset: 3px; }
+
+    /* Guest counters */
+    .bk-counter { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+    .bk-counter strong { display: block; font-family: var(--serif); font-weight: 500; font-size: 1.35rem; }
+    .bk-counter span { color: var(--muted); font-size: 0.85rem; }
+    .stepper { display: flex; align-items: center; gap: 8px; }
+    .stepper button { width: 44px; height: 44px; background: none; border: 1px solid var(--gold); color: var(--gold-soft); font: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer; transition: background .3s, color .3s, opacity .3s; }
+    .stepper button:not(:disabled):hover { background: var(--gold); color: var(--ink); }
+    .stepper button:disabled { opacity: 0.3; cursor: not-allowed; }
+    .stepper output { min-width: 44px; text-align: center; font-family: var(--serif); font-size: 1.5rem; }
+
+    /* Options (checkboxes and radios) */
+    .bk-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .bk-opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 14px 16px; border: 1px solid var(--line); font-size: 0.95rem; cursor: pointer; transition: border-color .3s, background .3s; }
+    .bk-opt::before { content: ""; width: 16px; height: 16px; flex-shrink: 0; border: 1px solid var(--gold); transition: background .2s; }
+    .bk-opt.radio::before { border-radius: 50%; }
+    .bk-opt:hover { border-color: rgba(201, 164, 100, 0.5); }
+    .bk-opt input { position: absolute; opacity: 0; pointer-events: none; }
+    .bk-opt:has(input:checked) { border-color: var(--gold); background: var(--ink-3); }
+    .bk-opt:has(input:checked)::before { background: var(--gold); box-shadow: inset 0 0 0 3px var(--ink-3); }
+    .bk-opt:has(input:focus-visible) { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+    .bk-radios { display: grid; gap: 12px; }
+
+    /* Review */
+    .bk-review { display: grid; border-top: 1px solid var(--line); }
+    .bk-block { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+    .bk-block h3 { font-size: 1.35rem; margin-bottom: 6px; }
+    .bk-block p { color: var(--muted); font-size: 0.95rem; }
+    .bk-edit { flex-shrink: 0; min-height: 44px; padding: 0 4px; background: none; border: 0; color: var(--gold); font: inherit; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+    .bk-agree { margin-top: 6px; }
+
+    /* Actions */
+    .bk-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 44px; padding-top: 30px; border-top: 1px solid var(--line); }
+    .bk-actions .btn { min-width: 180px; }
+    #back { margin-right: auto; }
+    #next, #submit { margin-left: auto; }
+    #submit:disabled { opacity: 0.6; cursor: wait; }
+
+    /* Summary */
+    .bk-summary { position: sticky; top: 120px; border: 1px solid var(--line); background: var(--ink-2); padding: 34px; }
+    .bk-summary .eyebrow { margin-bottom: 12px; }
+    .bk-summary dl { margin-bottom: 24px; }
+    .bk-summary dl div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+    .bk-summary dt { color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.66rem; padding-top: 3px; }
+    .bk-summary dd { color: var(--gold-soft); text-align: right; }
+    .bk-included { list-style: none; display: grid; gap: 10px; font-size: 0.9rem; color: var(--muted); margin-bottom: 24px; }
+    .bk-included li::before { content: "\2014\00a0"; color: var(--gold); }
+    .bk-help { font-size: 0.9rem; color: var(--muted); }
+    .bk-help a { color: var(--gold-soft); border-bottom: 1px solid var(--gold); }
+
+    /* Confirmation */
+    .bk-confirm { max-width: 760px; margin: 0 auto; text-align: center; padding: clamp(50px, 8vw, 90px) clamp(24px, 5vw, 60px); border: 1px solid var(--gold); background: var(--ink-2); }
+    .bk-confirm:focus { outline: none; }
+    .bk-confirm h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 5vw, 3.8rem); line-height: 1.1; margin-bottom: 18px; }
+    .bk-confirm .lead { margin: 0 auto 34px; }
+    .bk-ref { display: inline-grid; gap: 6px; padding: 20px 34px; border: 1px dashed var(--gold); margin-bottom: 38px; }
+    .bk-ref span { font-size: 0.62rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); }
+    .bk-ref strong { font-family: var(--serif); font-weight: 500; font-size: 2rem; letter-spacing: 0.1em; }
+    .bk-confirm-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .bk-layout { grid-template-columns: 1fr; }
+      .bk-summary { position: static; }
+    }
+    @media (max-width: 640px) {
+      .bk-steps .lbl { display: none; }
+      .bk-steps li { padding: 16px 0 14px; }
+      .form-row, .phone-row, .bk-rooms, .bk-checks { grid-template-columns: 1fr; }
+      .bk-room-body { padding: 22px; }
+      .bk-actions { flex-direction: column-reverse; }
+      .bk-actions .btn { width: 100%; min-width: 0; }
+      #back, #next, #submit { margin: 0; }
+      .bk-summary { padding: 26px; }
+      .bk-ref strong { font-size: 1.6rem; }
+    }
+    @media (max-width: 320px) {
+      .bk-title { font-size: 2rem; }
+      .stepper button { width: 40px; height: 40px; }
+      .bk-summary { padding: 22px; }
+    }
+  </style>
 </head>
 <body>
 
@@ -30,63 +155,241 @@
   <main>
     <section class="page-hero">
       <div class="container reveal">
-        <span class="eyebrow center">Reservation</span>
+        <span class="eyebrow center">Reservations</span>
         <h1>Reserve your <em>stay</em></h1>
-        <p class="lead">Choose your dates and room. Our team will confirm your reservation shortly.</p>
+        <p class="lead">Four quick steps. Your request goes to our reservations team, who will confirm your room and rate.</p>
       </div>
     </section>
 
-    <section style="padding-top:0">
-      <div class="container booking-page">
-        <div class="reveal" id="booking-form-wrap">
-          <form class="stack" id="booking-form">
-            <div class="form-row">
-              <div class="fld"><label for="b-in">Check-in</label><input class="inp" id="b-in" type="date" required></div>
-              <div class="fld"><label for="b-out">Check-out</label><input class="inp" id="b-out" type="date" required></div>
-            </div>
-            <div class="form-row">
-              <div class="fld">
-                <label for="b-room">Room</label>
-                <select class="inp" id="b-room">
-                  <option>Standard Double</option><option>Twin</option>
-                </select>
+    <section class="booking-section">
+      <div class="container">
+        <div class="bk-layout" id="bk-layout">
+
+          <div class="bk-main">
+            <ol class="bk-steps" aria-label="Reservation progress">
+              <li data-step="1" class="active"><span class="num">1</span><span class="lbl">Dates &amp; room</span></li>
+              <li data-step="2"><span class="num">2</span><span class="lbl">Guests</span></li>
+              <li data-step="3"><span class="num">3</span><span class="lbl">Your details</span></li>
+              <li data-step="4"><span class="num">4</span><span class="lbl">Review</span></li>
+            </ol>
+            <p class="bk-step-count" id="step-count">Step 1 of 4</p>
+            <h2 class="bk-title" id="step-title">Choose your dates</h2>
+
+            <form id="reserve-form" novalidate>
+
+              <!-- Step 1: dates and room -->
+              <div class="bk-step" data-step="1">
+                <div class="bk-presets" role="group" aria-label="Quick length of stay">
+                  <button type="button" class="bk-chip" data-nights="1">1 night</button>
+                  <button type="button" class="bk-chip" data-nights="2">2 nights</button>
+                  <button type="button" class="bk-chip" data-nights="7">1 week</button>
+                </div>
+                <div class="form-row">
+                  <div class="fld">
+                    <label for="in">Check-in</label>
+                    <input class="inp" id="in" name="in" type="date" required>
+                    <p class="err" id="in-err" aria-live="polite"></p>
+                  </div>
+                  <div class="fld">
+                    <label for="out">Check-out</label>
+                    <input class="inp" id="out" name="out" type="date" required>
+                    <p class="err" id="out-err" aria-live="polite"></p>
+                  </div>
+                </div>
+                <p class="bk-note" id="nights-note">Select your dates to see your stay length.</p>
+
+                <fieldset class="bk-fieldset">
+                  <legend>Room type</legend>
+                  <div class="bk-rooms">
+                    <label class="bk-room">
+                      <input type="radio" name="room" value="Standard Double" checked>
+                      <span class="bk-room-body">
+                        <strong>Standard Double</strong>
+                        <span>Premium bedding, a work desk, free Wi-Fi and a private bathroom with a separate sitting area.</span>
+                        <em>Free Wi-Fi &middot; Work desk &middot; TV</em>
+                      </span>
+                    </label>
+                    <label class="bk-room">
+                      <input type="radio" name="room" value="Twin">
+                      <span class="bk-room-body">
+                        <strong>Twin Room</strong>
+                        <span>A comfortable room with a twin bed, free Wi-Fi and daily housekeeping for shorter stays.</span>
+                        <em>Twin bed &middot; Free Wi-Fi</em>
+                      </span>
+                    </label>
+                  </div>
+                </fieldset>
               </div>
-              <div class="fld">
-                <label for="b-guests">Guests</label>
-                <select class="inp" id="b-guests">
-                  <option>1</option><option selected>2</option><option>3</option><option>4</option>
-                </select>
+
+              <!-- Step 2: guests and arrival -->
+              <div class="bk-step" data-step="2" hidden>
+                <fieldset class="bk-fieldset">
+                  <legend>Guests</legend>
+                  <div class="bk-counter">
+                    <div><strong>Adults</strong><span>Age 18 and over</span></div>
+                    <div class="stepper" data-min="1" data-max="4">
+                      <button type="button" data-target="adults" data-delta="-1" aria-label="Fewer adults">&minus;</button>
+                      <output id="adults" aria-live="polite">2</output>
+                      <button type="button" data-target="adults" data-delta="1" aria-label="More adults">+</button>
+                    </div>
+                  </div>
+                  <div class="bk-counter">
+                    <div><strong>Children</strong><span>Children are welcome</span></div>
+                    <div class="stepper" data-min="0" data-max="3">
+                      <button type="button" data-target="children" data-delta="-1" aria-label="Fewer children">&minus;</button>
+                      <output id="children" aria-live="polite">0</output>
+                      <button type="button" data-target="children" data-delta="1" aria-label="More children">+</button>
+                    </div>
+                  </div>
+                  <p class="bk-note">Extra beds and cots: please ask the front desk when you book.</p>
+                </fieldset>
+
+                <div class="fld">
+                  <label for="arrival">Expected arrival</label>
+                  <select class="inp" id="arrival">
+                    <option>2:00 PM &ndash; 4:00 PM</option>
+                    <option selected>4:00 PM &ndash; 6:00 PM</option>
+                    <option>6:00 PM &ndash; 9:00 PM</option>
+                    <option>After 9:00 PM (please tell us)</option>
+                  </select>
+                  <p class="bk-note">Standard check-in is 2:00 PM to 6:00 PM. Let us know if you will arrive later.</p>
+                </div>
+
+                <fieldset class="bk-fieldset">
+                  <legend>Requests <small>(subject to availability)</small></legend>
+                  <div class="bk-checks">
+                    <label class="bk-opt"><input type="checkbox" name="req" value="Quiet room"><span>Quiet room</span></label>
+                    <label class="bk-opt"><input type="checkbox" name="req" value="Extra pillows or blankets"><span>Extra pillows or blankets</span></label>
+                    <label class="bk-opt"><input type="checkbox" name="req" value="Accessibility support"><span>Accessibility support</span></label>
+                    <label class="bk-opt"><input type="checkbox" name="req" value="Early check-in if available"><span>Early check-in if available</span></label>
+                  </div>
+                </fieldset>
               </div>
-            </div>
-            <div class="form-row">
-              <div class="fld"><label for="b-name">Full name</label><input class="inp" id="b-name" type="text" required autocomplete="name"></div>
-              <div class="fld"><label for="b-phone">Phone</label><input class="inp" id="b-phone" type="tel" required autocomplete="tel"></div>
-            </div>
-            <div class="fld"><label for="b-email">Email</label><input class="inp" id="b-email" type="email" autocomplete="email"></div>
-            <div class="fld"><label for="b-notes">Special requests</label><textarea class="inp" id="b-notes" placeholder="Arrival time, dietary needs, accessibility"></textarea></div>
-            <div>
-              <button class="btn btn-gold" type="submit">Request Reservation</button>
-            </div>
-          </form>
+
+              <!-- Step 3: details -->
+              <div class="bk-step" data-step="3" hidden>
+                <div class="form-row">
+                  <div class="fld">
+                    <label for="gname">Full name</label>
+                    <input class="inp" id="gname" type="text" autocomplete="name">
+                    <p class="err" id="gname-err" aria-live="polite"></p>
+                  </div>
+                  <div class="fld">
+                    <label for="gemail">Email</label>
+                    <input class="inp" id="gemail" type="email" autocomplete="email" inputmode="email">
+                    <p class="err" id="gemail-err" aria-live="polite"></p>
+                  </div>
+                </div>
+                <div class="phone-row">
+                  <div class="fld">
+                    <label for="country">Country code</label>
+                    <select class="inp" id="country">
+                      <option value="+254" selected>Kenya (+254)</option>
+                      <option value="+256">Uganda (+256)</option>
+                      <option value="+255">Tanzania (+255)</option>
+                      <option value="+250">Rwanda (+250)</option>
+                      <option value="+211">South Sudan (+211)</option>
+                      <option value="+971">UAE (+971)</option>
+                      <option value="+44">United Kingdom (+44)</option>
+                      <option value="+1">United States (+1)</option>
+                      <option value="+86">China (+86)</option>
+                    </select>
+                  </div>
+                  <div class="fld">
+                    <label for="phone">Mobile number</label>
+                    <input class="inp" id="phone" type="tel" autocomplete="tel-national" inputmode="tel">
+                    <p class="err" id="phone-err" aria-live="polite"></p>
+                  </div>
+                </div>
+                <div class="fld">
+                  <label for="dietary">Dietary requirements</label>
+                  <select class="inp" id="dietary">
+                    <option selected>None</option>
+                    <option>Vegetarian</option>
+                    <option>Vegan</option>
+                    <option>Halal</option>
+                    <option>Gluten-free</option>
+                    <option>Other (please note below)</option>
+                  </select>
+                </div>
+                <div class="fld">
+                  <label for="notes">Anything else we should know</label>
+                  <textarea class="inp" id="notes" placeholder="Occasion, arrival details, accessibility or anything else"></textarea>
+                </div>
+              </div>
+
+              <!-- Step 4: review -->
+              <div class="bk-step" data-step="4" hidden>
+                <div class="bk-review">
+                  <div class="bk-block">
+                    <div><h3>Stay &amp; room</h3><p id="rev-stay"></p><p id="rev-room"></p></div>
+                    <button type="button" class="bk-edit" data-go="1">Edit</button>
+                  </div>
+                  <div class="bk-block">
+                    <div><h3>Guests &amp; arrival</h3><p id="rev-guests"></p><p id="rev-requests"></p></div>
+                    <button type="button" class="bk-edit" data-go="2">Edit</button>
+                  </div>
+                  <div class="bk-block">
+                    <div><h3>Contact</h3><p id="rev-contact"></p></div>
+                    <button type="button" class="bk-edit" data-go="3">Edit</button>
+                  </div>
+                </div>
+
+                <fieldset class="bk-fieldset">
+                  <legend>How would you like to pay?</legend>
+                  <div class="bk-radios">
+                    <label class="bk-opt radio"><input type="radio" name="pay" value="Pay at the hotel" checked><span>Pay at the hotel</span></label>
+                    <label class="bk-opt radio"><input type="radio" name="pay" value="Card at the hotel (Visa or Mastercard)"><span>Card at the hotel (Visa or Mastercard)</span></label>
+                  </div>
+                  <p class="bk-note">Our team will confirm the payment options for your dates.</p>
+                </fieldset>
+
+                <label class="bk-opt bk-agree">
+                  <input type="checkbox" id="agree">
+                  <span>I understand that rates, availability and cancellation terms are confirmed by the reservations team.</span>
+                </label>
+                <p class="err" id="agree-err" aria-live="polite"></p>
+              </div>
+
+              <div class="bk-actions">
+                <button type="button" class="btn btn-outline" id="back" hidden>Back</button>
+                <button type="button" class="btn btn-gold" id="next">Continue</button>
+                <button type="submit" class="btn btn-gold" id="submit" hidden>Request Reservation</button>
+              </div>
+              <p class="err" id="form-err" role="alert"></p>
+            </form>
+          </div>
+
+          <aside class="bk-summary" aria-label="Your stay summary">
+            <span class="eyebrow">Your stay</span>
+            <dl>
+              <div><dt>Check-in</dt><dd id="sum-in">Not set</dd></div>
+              <div><dt>Check-out</dt><dd id="sum-out">Not set</dd></div>
+              <div><dt>Length</dt><dd id="sum-nights">&mdash;</dd></div>
+              <div><dt>Room</dt><dd id="sum-room">Standard Double</dd></div>
+              <div><dt>Guests</dt><dd id="sum-guests">2 adults</dd></div>
+              <div><dt>Arrival</dt><dd id="sum-arrival">4:00 PM &ndash; 6:00 PM</dd></div>
+            </dl>
+            <ul class="bk-included">
+              <li>Continental breakfast, 7:00 to 10:00 AM</li>
+              <li>Free self-parking</li>
+              <li>Free Wi-Fi in rooms and public areas</li>
+              <li>24-hour front desk and room service</li>
+            </ul>
+            <p class="bk-help">Prefer to book by phone? <a href="tel:+254721865906">+254 721 865 906</a></p>
+          </aside>
         </div>
 
-        <aside class="summary reveal">
-          <h3>Your stay</h3>
-          <p class="muted">Check-in from 2:00 PM &middot; Check-out by 10:00 AM</p>
-          <dl>
-            <div><dt>Check-in</dt><dd id="sum-in">Not set</dd></div>
-            <div><dt>Check-out</dt><dd id="sum-out">Not set</dd></div>
-            <div><dt>Room</dt><dd id="sum-room">Standard Double</dd></div>
-            <div><dt>Guests</dt><dd id="sum-guests">2</dd></div>
-          </dl>
-          <p class="muted" style="margin-top:24px;font-size:0.88rem">Breakfast is included each morning from 7:00 AM to 10:00 AM. Pets are not permitted.</p>
-        </aside>
-
-        <div class="success reveal" id="booking-success" hidden style="grid-column:1/-1">
-          <span class="eyebrow center">Thank you</span>
-          <h3>Request received</h3>
-          <p>Our reservations team will contact you shortly to confirm your stay.</p>
-          <a href="index.html" class="btn btn-outline">Back to Home</a>
+        <div class="bk-confirm" id="bk-confirm" hidden tabindex="-1">
+          <span class="eyebrow center">Request received</span>
+          <h2 id="confirm-title">Thank you</h2>
+          <p class="lead" id="confirm-text"></p>
+          <div class="bk-ref"><span>Your reference</span><strong id="confirm-ref"></strong></div>
+          <div class="bk-confirm-actions">
+            <button type="button" class="btn btn-gold" id="add-cal">Add to calendar</button>
+            <a href="tel:+254721865906" class="btn btn-outline">Call the front desk</a>
+            <a href="index.html" class="btn btn-outline">Back to home</a>
+          </div>
         </div>
       </div>
     </section>
@@ -128,5 +431,314 @@
   </a>
 
   <script src="script.js"></script>
+  <script>
+    (function () {
+      const $ = id => document.getElementById(id);
+      const DAY = 864e5;
+      const pad = n => String(n).padStart(2, '0');
+      const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const fromIso = s => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return null;
+        const [y, m, d] = s.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return isNaN(dt) ? null : dt;
+      };
+      const today = (() => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; })();
+      const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+      const nightsBetween = (a, b) => Math.round(
+        (Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / DAY
+      );
+      const longDate = d => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+      const guestText = d => {
+        const kids = d.children === 0 ? '' : (d.children === 1 ? ', 1 child' : `, ${d.children} children`);
+        return plural(d.adults, 'adult') + kids;
+      };
+
+      const titles = {
+        1: 'Choose your dates',
+        2: 'Guests & arrival',
+        3: 'Your details',
+        4: 'Review & confirm'
+      };
+      let current = 1;
+      let lastBooking = null;
+
+      const inIn = $('in');
+      const inOut = $('out');
+      const form = $('reserve-form');
+
+      // Prefill from the home page or room links (?in=&out=&guests=&room=)
+      const qs = new URLSearchParams(location.search);
+      const qIn = fromIso(qs.get('in'));
+      if (qIn && qIn >= today) inIn.value = iso(qIn);
+      const qOut = fromIso(qs.get('out'));
+      if (qOut && qIn && qOut > qIn) inOut.value = iso(qOut);
+      const roomQ = qs.get('room');
+      if (roomQ === 'Standard Double' || roomQ === 'Twin') {
+        document.querySelector(`input[name="room"][value="${roomQ}"]`).checked = true;
+      }
+      const guestsQ = parseInt(qs.get('guests'), 10);
+      if (guestsQ) $('adults').textContent = Math.min(4, Math.max(1, guestsQ));
+
+      const syncMin = () => {
+        inIn.min = iso(today);
+        const a = fromIso(inIn.value);
+        inOut.min = iso(a ? addDays(a, 1) : addDays(today, 1));
+      };
+
+      const syncSteppers = () => {
+        document.querySelectorAll('.stepper').forEach(box => {
+          const v = Number(box.querySelector('output').textContent);
+          box.querySelector('[data-delta="-1"]').disabled = v <= Number(box.dataset.min);
+          box.querySelector('[data-delta="1"]').disabled = v >= Number(box.dataset.max);
+        });
+      };
+
+      document.querySelectorAll('.stepper button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const box = btn.closest('.stepper');
+          const out = $(btn.dataset.target);
+          const next = Number(out.textContent) + Number(btn.dataset.delta);
+          out.textContent = Math.min(Number(box.dataset.max), Math.max(Number(box.dataset.min), next));
+          syncSteppers();
+          renderSummary();
+        });
+      });
+
+      document.querySelectorAll('[data-nights]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const existing = fromIso(inIn.value);
+          const base = existing && existing >= today ? existing : today;
+          inIn.value = iso(base);
+          inOut.value = iso(addDays(base, Number(btn.dataset.nights)));
+          syncMin();
+          ['in', 'out'].forEach(clearErr);
+          renderSummary();
+        });
+      });
+
+      // Errors
+      const setErr = (key, msg) => {
+        const el = $(key + '-err');
+        if (el) el.textContent = msg || '';
+        const input = $(key);
+        if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      };
+      const clearErr = key => setErr(key, '');
+
+      // Returns the first invalid field for the step, or null
+      function check(step) {
+        let bad = null;
+        const mark = (ok, key, msg) => {
+          setErr(key, ok ? '' : msg);
+          if (!ok && !bad) bad = $(key);
+        };
+        if (step === 1) {
+          const a = fromIso(inIn.value);
+          const b = fromIso(inOut.value);
+          mark(!!a && a >= today, 'in', 'Please choose a check-in date from today.');
+          mark(!!a && !!b && b > a, 'out', 'Check-out must be after your check-in date.');
+        }
+        if (step === 3) {
+          mark($('gname').value.trim().length >= 2, 'gname', 'Please enter your full name.');
+          mark(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('gemail').value.trim()), 'gemail', 'Please enter a valid email address.');
+          const digits = $('phone').value.replace(/\D/g, '');
+          mark(digits.length >= 6 && digits.length <= 12, 'phone', 'Please enter a valid mobile number.');
+        }
+        if (step === 4) {
+          mark($('agree').checked, 'agree', 'Please tick the box to confirm the booking terms.');
+        }
+        return bad;
+      }
+
+      // Data
+      function getData() {
+        const a = fromIso(inIn.value);
+        const b = fromIso(inOut.value);
+        return {
+          checkIn: a,
+          checkOut: b,
+          nights: a && b && b > a ? nightsBetween(a, b) : 0,
+          room: document.querySelector('input[name="room"]:checked').value,
+          adults: Number($('adults').textContent),
+          children: Number($('children').textContent),
+          arrival: $('arrival').value,
+          requests: [...document.querySelectorAll('input[name="req"]:checked')].map(i => i.value),
+          name: $('gname').value.trim(),
+          email: $('gemail').value.trim(),
+          phone: `${$('country').value} ${$('phone').value.trim()}`,
+          dietary: $('dietary').value,
+          notes: $('notes').value.trim(),
+          payment: document.querySelector('input[name="pay"]:checked').value
+        };
+      }
+
+      // Fills the summary card and the review step. Values are set with textContent, never innerHTML.
+      function renderSummary() {
+        const d = getData();
+        $('sum-in').textContent = d.checkIn ? longDate(d.checkIn) : 'Not set';
+        $('sum-out').textContent = d.checkOut ? longDate(d.checkOut) : 'Not set';
+        $('sum-nights').textContent = d.nights ? plural(d.nights, 'night') : '\u2014';
+        $('sum-room').textContent = d.room;
+        $('sum-guests').textContent = guestText(d);
+        $('sum-arrival').textContent = d.arrival;
+
+        $('nights-note').textContent = d.nights
+          ? `${plural(d.nights, 'night')} \u00b7 check-out ${longDate(d.checkOut)}`
+          : 'Select your dates to see your stay length.';
+
+        $('rev-stay').textContent = d.nights
+          ? `${longDate(d.checkIn)} to ${longDate(d.checkOut)} \u00b7 ${plural(d.nights, 'night')}`
+          : 'Dates not set';
+        $('rev-room').textContent = d.room;
+        $('rev-guests').textContent = `${guestText(d)} \u00b7 arriving ${d.arrival}`;
+        const extras = [];
+        if (d.dietary !== 'None') extras.push(`Dietary: ${d.dietary}`);
+        extras.push(...d.requests);
+        if (d.notes) extras.push(`Note: ${d.notes}`);
+        $('rev-requests').textContent = extras.length ? extras.join(' \u00b7 ') : 'No special requests';
+        $('rev-contact').textContent = `${d.name || '\u2014'} \u00b7 ${d.email || '\u2014'} \u00b7 ${d.phone}`;
+      }
+
+      // Steps
+      function showStep(n, scroll = true) {
+        current = n;
+        document.querySelectorAll('.bk-step').forEach(s => { s.hidden = Number(s.dataset.step) !== n; });
+        document.querySelectorAll('.bk-steps li').forEach(li => {
+          const i = Number(li.dataset.step);
+          li.classList.toggle('active', i === n);
+          li.classList.toggle('done', i < n);
+          if (i === n) li.setAttribute('aria-current', 'step');
+          else li.removeAttribute('aria-current');
+        });
+        $('step-count').textContent = `Step ${n} of 4`;
+        $('step-title').textContent = titles[n];
+        $('back').hidden = n === 1;
+        $('next').hidden = n === 4;
+        $('next').textContent = n === 3 ? 'Review booking' : 'Continue';
+        $('submit').hidden = n !== 4;
+        $('form-err').textContent = '';
+        renderSummary();
+        if (scroll) document.querySelector('.booking-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      $('next').addEventListener('click', () => {
+        const bad = check(current);
+        if (bad) bad.focus();
+        else showStep(current + 1);
+      });
+      $('back').addEventListener('click', () => showStep(current - 1));
+      document.querySelectorAll('[data-go]').forEach(btn => {
+        btn.addEventListener('click', () => showStep(Number(btn.dataset.go)));
+      });
+      document.querySelectorAll('.bk-steps li').forEach(li => {
+        li.addEventListener('click', () => {
+          const i = Number(li.dataset.step);
+          if (i < current) showStep(i);
+        });
+      });
+
+      // Live updates: clear errors as people type, keep dates and summary in sync
+      ['input', 'change'].forEach(ev => {
+        form.addEventListener(ev, e => {
+          if (e.target.id) clearErr(e.target.id);
+          syncMin();
+          renderSummary();
+        });
+      });
+
+      // Submission
+      // Connect this to the hotel's reservations system or a form service here.
+      // For now it only simulates sending and returns a reference code.
+      async function submitReservation(data) {
+        await new Promise(resolve => setTimeout(resolve, 800));
+        return 'RI-' + Date.now().toString(36).slice(-4).toUpperCase() +
+               Math.random().toString(36).slice(2, 5).toUpperCase();
+      }
+
+      function showConfirmation(d, ref) {
+        lastBooking = { d, ref };
+        $('bk-layout').hidden = true;
+        const first = d.name.split(' ')[0] || d.name;
+        $('confirm-title').textContent = `Thank you, ${first}`;
+        $('confirm-text').textContent =
+          `Your request for ${plural(d.nights, 'night')} in a ${d.room} from ${longDate(d.checkIn)} to ${longDate(d.checkOut)} has been received. ` +
+          `Our reservations team will confirm your room and rate by email at ${d.email} or by phone.`;
+        $('confirm-ref').textContent = ref;
+        $('bk-confirm').hidden = false;
+        $('bk-confirm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('bk-confirm').focus({ preventScroll: true });
+      }
+
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        // Enter key on steps 1 to 3 moves forward instead of submitting
+        if (current < 4) {
+          const bad = check(current);
+          if (bad) bad.focus();
+          else showStep(current + 1);
+          return;
+        }
+        for (const s of [1, 3, 4]) {
+          const bad = check(s);
+          if (bad) {
+            showStep(s, false);
+            bad.focus();
+            return;
+          }
+        }
+        const btn = $('submit');
+        btn.disabled = true;
+        btn.textContent = 'Sending\u2026';
+        try {
+          const data = getData();
+          const ref = await submitReservation(data);
+          showConfirmation(data, ref);
+        } catch (err) {
+          $('form-err').textContent = 'We could not send your request. Please try again, or call the front desk.';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Request Reservation';
+        }
+      });
+
+      // Add to calendar (.ics file)
+      $('add-cal').addEventListener('click', () => {
+        if (!lastBooking) return;
+        const { d, ref } = lastBooking;
+        const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        const dateOnly = x => iso(x).replace(/-/g, '');
+        const ics = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Racecourse Inn Hotel//Reservations//EN',
+          'BEGIN:VEVENT',
+          `UID:${ref}@racecourse-inn`,
+          `DTSTAMP:${stamp}`,
+          `DTSTART;VALUE=DATE:${dateOnly(d.checkIn)}`,
+          `DTEND;VALUE=DATE:${dateOnly(d.checkOut)}`,
+          'SUMMARY:Stay at Racecourse Inn Hotel',
+          'LOCATION:Kisumu Road, Eldoret, Kenya',
+          `DESCRIPTION:Reference ${ref}. Check-in from 2:00 PM, check-out by 10:00 AM.`,
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+        const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'racecourse-inn-stay.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      // Initial state
+      syncMin();
+      syncSteppers();
+      showStep(1, false);
+    })();
+  </script>
 </body>
 </html>

@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Rooms at Racecourse Inn Hotel, Eldoret: Standard Double and Twin rooms with free Wi-Fi, continental breakfast and 24-hour front desk.">
+  <meta name="description" content="Rooms at Racecourse Inn Hotel, Eldoret: Standard Double and Twin rooms with free Wi-Fi, continental breakfast, conference facilities and 24-hour front desk.">
   <title>Rooms | Racecourse Inn Hotel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <style>
-    /* ---- Rooms page — editorial, restrained, Serena/Kempinski-adjacent ---- */
+    /* ---- Rooms page — editorial, restrained, classic hospitality ---- */
 
     :root {
       --ink-deep: #0c0a08;
@@ -18,6 +18,8 @@
       --copper: #b08d57;
       --rule: rgba(201, 164, 100, 0.28);
     }
+
+    /* ---- Hero ---- */
 
     .rooms-hero {
       padding: clamp(100px, 14vw, 180px) 0 clamp(60px, 8vw, 100px);
@@ -206,6 +208,72 @@
       line-height: 1.65;
     }
 
+    /* ---- Conference band ---- */
+
+    .conference-band {
+      padding: clamp(70px, 10vw, 120px) 0;
+      border-bottom: 1px solid var(--rule);
+      background: var(--ink-deep);
+    }
+    .conference-head {
+      text-align: center;
+      margin-bottom: clamp(40px, 6vw, 64px);
+    }
+    .conference-head h2 {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(2rem, 3.6vw, 2.8rem);
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .conference-lead {
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.75;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .conference-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--rule);
+    }
+    .conf-item {
+      padding: 28px 28px 32px;
+      border-bottom: 1px solid var(--rule);
+      border-right: 1px solid var(--rule);
+    }
+    .conf-item:last-child { border-right: 0; }
+    .conf-num {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      color: var(--copper);
+      margin-bottom: 12px;
+      display: block;
+    }
+    .conf-item h3 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+    .conf-item p {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.65;
+    }
+    .conference-note {
+      text-align: center;
+      margin-top: 32px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .conference-note a {
+      color: var(--gold-soft);
+      border-bottom: 1px solid var(--gold);
+    }
+
     /* ---- Policy note ---- */
 
     .policy-band {
@@ -234,6 +302,8 @@
       .inclusions-grid { grid-template-columns: 1fr 1fr; }
       .inclusion:nth-child(2) { border-right: 0; }
       .inclusion:nth-child(3) { border-right: 1px solid var(--rule); }
+      .conference-grid { grid-template-columns: 1fr; }
+      .conf-item { border-right: 0; }
     }
     @media (max-width: 560px) {
       .room-specs { grid-template-columns: 1fr; }
@@ -342,6 +412,35 @@
             <p>Free self-parking on site. Laundry and dry cleaning available.</p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Conference & meetings -->
+    <section class="conference-band">
+      <div class="container">
+        <div class="conference-head reveal">
+          <span class="eyebrow center">Business &amp; events</span>
+          <h2>Conference facilities</h2>
+          <p class="conference-lead">A conference center and meeting rooms are available on site, with free self-parking and Wi-Fi in public areas.</p>
+        </div>
+        <div class="conference-grid reveal">
+          <div class="conf-item">
+            <span class="conf-num">I.</span>
+            <h3>Conference center</h3>
+            <p>Dedicated event space for presentations, training sessions and group meetings.</p>
+          </div>
+          <div class="conf-item">
+            <span class="conf-num">II.</span>
+            <h3>Meeting rooms</h3>
+            <p>Smaller rooms for board meetings, interviews and working sessions.</p>
+          </div>
+          <div class="conf-item">
+            <span class="conf-num">III.</span>
+            <h3>Business support</h3>
+            <p>24-hour front desk, room service and laundry available for delegates.</p>
+          </div>
+        </div>
+        <p class="conference-note reveal">For capacity, layout and delegate rates, contact the reservations team on <a href="tel:+254721865906">+254 721 865 906</a>.</p>
       </div>
     </section>
 

@@ -49,6 +49,7 @@
     .bk-room-body strong { font-family: var(--serif); font-weight: 500; font-size: 1.7rem; line-height: 1.1; }
     .bk-room-body > span { color: var(--muted); font-size: 0.92rem; }
     .bk-room-body em { font-style: normal; color: var(--gold-soft); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; }
+    .bk-room-body .rate { font-family: var(--serif); font-size: 1.05rem; color: var(--ivory); }
     .bk-room:hover .bk-room-body { border-color: rgba(201, 164, 100, 0.5); }
     .bk-room input:checked + .bk-room-body { border-color: var(--gold); background: var(--ink-3); box-shadow: inset 0 0 0 1px var(--gold); }
     .bk-room input:focus-visible + .bk-room-body { outline: 2px solid var(--gold-soft); outline-offset: 3px; }
@@ -63,7 +64,7 @@
     .stepper button:disabled { opacity: 0.3; cursor: not-allowed; }
     .stepper output { min-width: 44px; text-align: center; font-family: var(--serif); font-size: 1.5rem; }
 
-    /* Options (checkboxes and radios) */
+    /* Options */
     .bk-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .bk-opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 14px 16px; border: 1px solid var(--line); font-size: 0.95rem; cursor: pointer; transition: border-color .3s, background .3s; }
     .bk-opt::before { content: ""; width: 16px; height: 16px; flex-shrink: 0; border: 1px solid var(--gold); transition: background .2s; }
@@ -73,6 +74,7 @@
     .bk-opt:has(input:checked) { border-color: var(--gold); background: var(--ink-3); }
     .bk-opt:has(input:checked)::before { background: var(--gold); box-shadow: inset 0 0 0 3px var(--ink-3); }
     .bk-opt:has(input:focus-visible) { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+    .bk-opt small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
     .bk-radios { display: grid; gap: 12px; }
 
     /* Review */
@@ -83,12 +85,21 @@
     .bk-edit { flex-shrink: 0; min-height: 44px; padding: 0 4px; background: none; border: 0; color: var(--gold); font: inherit; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
     .bk-agree { margin-top: 6px; }
 
+    /* Payment panel */
+    .pay-panel { border: 1px solid var(--gold); background: var(--ink-2); padding: 28px; display: grid; gap: 18px; }
+    .pay-panel h3 { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; }
+    .pay-panel .pay-line { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+    .pay-panel .pay-line:last-of-type { border-bottom: 0; }
+    .pay-panel .pay-total { font-family: var(--serif); font-size: 1.5rem; color: var(--gold-soft); }
+    .pay-panel .pay-tag { display: inline-block; padding: 4px 10px; border: 1px solid var(--gold); color: var(--gold); font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; }
+    .pay-panel .pay-note { color: var(--muted); font-size: 0.84rem; }
+
     /* Actions */
     .bk-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 44px; padding-top: 30px; border-top: 1px solid var(--line); }
     .bk-actions .btn { min-width: 180px; }
     #back { margin-right: auto; }
-    #next, #submit { margin-left: auto; }
-    #submit:disabled { opacity: 0.6; cursor: wait; }
+    #next, #submit, #pay-now { margin-left: auto; }
+    #submit:disabled, #pay-now:disabled { opacity: 0.6; cursor: wait; }
 
     /* Summary */
     .bk-summary { position: sticky; top: 120px; border: 1px solid var(--line); background: var(--ink-2); padding: 34px; }
@@ -97,6 +108,9 @@
     .bk-summary dl div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
     .bk-summary dt { color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.66rem; padding-top: 3px; }
     .bk-summary dd { color: var(--gold-soft); text-align: right; }
+    .bk-summary .total-row { border-bottom: 0; border-top: 1px solid var(--gold); margin-top: 8px; padding-top: 14px; }
+    .bk-summary .total-row dt { color: var(--gold); }
+    .bk-summary .total-row dd { font-family: var(--serif); font-size: 1.35rem; color: var(--ivory); }
     .bk-included { list-style: none; display: grid; gap: 10px; font-size: 0.9rem; color: var(--muted); margin-bottom: 24px; }
     .bk-included li::before { content: "\2014\00a0"; color: var(--gold); }
     .bk-help { font-size: 0.9rem; color: var(--muted); }
@@ -112,7 +126,6 @@
     .bk-ref strong { font-family: var(--serif); font-weight: 500; font-size: 2rem; letter-spacing: 0.1em; }
     .bk-confirm-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 
-    /* Responsive */
     @media (max-width: 1024px) {
       .bk-layout { grid-template-columns: 1fr; }
       .bk-summary { position: static; }
@@ -124,9 +137,10 @@
       .bk-room-body { padding: 22px; }
       .bk-actions { flex-direction: column-reverse; }
       .bk-actions .btn { width: 100%; min-width: 0; }
-      #back, #next, #submit { margin: 0; }
+      #back, #next, #submit, #pay-now { margin: 0; }
       .bk-summary { padding: 26px; }
       .bk-ref strong { font-size: 1.6rem; }
+      .pay-panel { padding: 22px; }
     }
     @media (max-width: 320px) {
       .bk-title { font-size: 2rem; }
@@ -157,7 +171,7 @@
       <div class="container reveal">
         <span class="eyebrow center">Reservations</span>
         <h1>Reserve your <em>stay</em></h1>
-        <p class="lead">Four quick steps. Your request goes to our reservations team, who will confirm your room and rate.</p>
+        <p class="lead">Four quick steps. Pay now, pay a deposit, or settle at the hotel &mdash; your choice.</p>
       </div>
     </section>
 
@@ -170,14 +184,14 @@
               <li data-step="1" class="active"><span class="num">1</span><span class="lbl">Dates &amp; room</span></li>
               <li data-step="2"><span class="num">2</span><span class="lbl">Guests</span></li>
               <li data-step="3"><span class="num">3</span><span class="lbl">Your details</span></li>
-              <li data-step="4"><span class="num">4</span><span class="lbl">Review</span></li>
+              <li data-step="4"><span class="num">4</span><span class="lbl">Review &amp; pay</span></li>
             </ol>
-            <p class="bk-step-count" id="step-count">Step 1 of 4</p>
+            <p class="bk-step-count" id="step-count" aria-live="polite">Step 1 of 4</p>
             <h2 class="bk-title" id="step-title">Choose your dates</h2>
 
             <form id="reserve-form" novalidate>
 
-              <!-- Step 1: dates and room -->
+              <!-- Step 1 -->
               <div class="bk-step" data-step="1">
                 <div class="bk-presets" role="group" aria-label="Quick length of stay">
                   <button type="button" class="bk-chip" data-nights="1">1 night</button>
@@ -202,26 +216,28 @@
                   <legend>Room type</legend>
                   <div class="bk-rooms">
                     <label class="bk-room">
-                      <input type="radio" name="room" value="Standard Double" checked>
+                      <input type="radio" name="room" value="Standard Double" data-rate="6500" checked>
                       <span class="bk-room-body">
                         <strong>Standard Double</strong>
                         <span>Premium bedding, a work desk, free Wi-Fi and a private bathroom with a separate sitting area.</span>
                         <em>Free Wi-Fi &middot; Work desk &middot; TV</em>
+                        <span class="rate">KES 6,500 / night</span>
                       </span>
                     </label>
                     <label class="bk-room">
-                      <input type="radio" name="room" value="Twin">
+                      <input type="radio" name="room" value="Twin" data-rate="5500">
                       <span class="bk-room-body">
                         <strong>Twin Room</strong>
                         <span>A comfortable room with a twin bed, free Wi-Fi and daily housekeeping for shorter stays.</span>
                         <em>Twin bed &middot; Free Wi-Fi</em>
+                        <span class="rate">KES 5,500 / night</span>
                       </span>
                     </label>
                   </div>
                 </fieldset>
               </div>
 
-              <!-- Step 2: guests and arrival -->
+              <!-- Step 2 -->
               <div class="bk-step" data-step="2" hidden>
                 <fieldset class="bk-fieldset">
                   <legend>Guests</legend>
@@ -266,7 +282,7 @@
                 </fieldset>
               </div>
 
-              <!-- Step 3: details -->
+              <!-- Step 3 -->
               <div class="bk-step" data-step="3" hidden>
                 <div class="form-row">
                   <div class="fld">
@@ -318,7 +334,7 @@
                 </div>
               </div>
 
-              <!-- Step 4: review -->
+              <!-- Step 4 -->
               <div class="bk-step" data-step="4" hidden>
                 <div class="bk-review">
                   <div class="bk-block">
@@ -336,13 +352,33 @@
                 </div>
 
                 <fieldset class="bk-fieldset">
-                  <legend>How would you like to pay?</legend>
+                  <legend>Payment</legend>
                   <div class="bk-radios">
-                    <label class="bk-opt radio"><input type="radio" name="pay" value="Pay at the hotel" checked><span>Pay at the hotel</span></label>
-                    <label class="bk-opt radio"><input type="radio" name="pay" value="Card at the hotel (Visa or Mastercard)"><span>Card at the hotel (Visa or Mastercard)</span></label>
+                    <label class="bk-opt radio">
+                      <input type="radio" name="pay" value="Pay now" checked>
+                      <span>Pay now <small>Card or M-Pesa &middot; secures your room immediately</small></span>
+                    </label>
+                    <label class="bk-opt radio">
+                      <input type="radio" name="pay" value="Pay deposit">
+                      <span>Pay a 30% deposit now <small>Balance settled at the hotel</small></span>
+                    </label>
+                    <label class="bk-opt radio">
+                      <input type="radio" name="pay" value="Pay at the hotel">
+                      <span>Pay at the hotel <small>Reservation held, rate confirmed by our team</small></span>
+                    </label>
                   </div>
-                  <p class="bk-note">Our team will confirm the payment options for your dates.</p>
+                  <p class="bk-note" id="pay-note">Our team will confirm the payment options for your dates.</p>
                 </fieldset>
+
+                <div class="pay-panel" id="pay-panel">
+                  <span class="pay-tag" id="pay-tag">Pay now</span>
+                  <h3>Amount due today</h3>
+                  <div class="pay-line"><span>Room subtotal</span><span id="pay-subtotal">&mdash;</span></div>
+                  <div class="pay-line"><span>Deposit / amount now</span><span id="pay-deposit">&mdash;</span></div>
+                  <div class="pay-line"><span>Balance at hotel</span><span id="pay-balance">&mdash;</span></div>
+                  <div class="pay-line"><span>Total stay</span><span class="pay-total" id="pay-total">&mdash;</span></div>
+                  <p class="pay-note" id="pay-detail">You will be taken to a secure payment page to complete this amount. A receipt will be emailed to you.</p>
+                </div>
 
                 <label class="bk-opt bk-agree">
                   <input type="checkbox" id="agree">
@@ -354,6 +390,7 @@
               <div class="bk-actions">
                 <button type="button" class="btn btn-outline" id="back" hidden>Back</button>
                 <button type="button" class="btn btn-gold" id="next">Continue</button>
+                <button type="button" class="btn btn-gold" id="pay-now" hidden>Pay now</button>
                 <button type="submit" class="btn btn-gold" id="submit" hidden>Request Reservation</button>
               </div>
               <p class="err" id="form-err" role="alert"></p>
@@ -369,6 +406,8 @@
               <div><dt>Room</dt><dd id="sum-room">Standard Double</dd></div>
               <div><dt>Guests</dt><dd id="sum-guests">2 adults</dd></div>
               <div><dt>Arrival</dt><dd id="sum-arrival">4:00 PM &ndash; 6:00 PM</dd></div>
+              <div><dt>Payment</dt><dd id="sum-pay">Pay now</dd></div>
+              <div class="total-row"><dt>Estimated total</dt><dd id="sum-total">&mdash;</dd></div>
             </dl>
             <ul class="bk-included">
               <li>Continental breakfast, 7:00 to 10:00 AM</li>
@@ -381,7 +420,7 @@
         </div>
 
         <div class="bk-confirm" id="bk-confirm" hidden tabindex="-1">
-          <span class="eyebrow center">Request received</span>
+          <span class="eyebrow center" id="confirm-eyebrow">Request received</span>
           <h2 id="confirm-title">Thank you</h2>
           <p class="lead" id="confirm-text"></p>
           <div class="bk-ref"><span>Your reference</span><strong id="confirm-ref"></strong></div>
@@ -450,6 +489,7 @@
       );
       const longDate = d => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
       const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+      const money = n => 'KES ' + Number(n).toLocaleString('en-KE');
       const guestText = d => {
         const kids = d.children === 0 ? '' : (d.children === 1 ? ', 1 child' : `, ${d.children} children`);
         return plural(d.adults, 'adult') + kids;
@@ -459,7 +499,7 @@
         1: 'Choose your dates',
         2: 'Guests & arrival',
         3: 'Your details',
-        4: 'Review & confirm'
+        4: 'Review & pay'
       };
       let current = 1;
       let lastBooking = null;
@@ -467,8 +507,9 @@
       const inIn = $('in');
       const inOut = $('out');
       const form = $('reserve-form');
+      const STORE_KEY = 'rc_bookings';
 
-      // Prefill from the home page or room links (?in=&out=&guests=&room=)
+      // Prefill from links (?in=&out=&guests=&room=)
       const qs = new URLSearchParams(location.search);
       const qIn = fromIso(qs.get('in'));
       if (qIn && qIn >= today) inIn.value = iso(qIn);
@@ -527,7 +568,6 @@
       };
       const clearErr = key => setErr(key, '');
 
-      // Returns the first invalid field for the step, or null
       function check(step) {
         let bad = null;
         const mark = (ok, key, msg) => {
@@ -552,15 +592,28 @@
         return bad;
       }
 
-      // Data
       function getData() {
         const a = fromIso(inIn.value);
         const b = fromIso(inOut.value);
+        const roomEl = document.querySelector('input[name="room"]:checked');
+        const rate = Number(roomEl.dataset.rate || 0);
+        const nights = a && b && b > a ? nightsBetween(a, b) : 0;
+        const subtotal = rate * nights;
+        const pay = document.querySelector('input[name="pay"]:checked').value;
+        let dueNow = subtotal;
+        let balance = 0;
+        if (pay === 'Pay deposit') { dueNow = Math.round(subtotal * 0.3); balance = subtotal - dueNow; }
+        else if (pay === 'Pay at the hotel') { dueNow = 0; balance = subtotal; }
         return {
           checkIn: a,
           checkOut: b,
-          nights: a && b && b > a ? nightsBetween(a, b) : 0,
-          room: document.querySelector('input[name="room"]:checked').value,
+          nights,
+          room: roomEl.value,
+          rate,
+          subtotal,
+          dueNow,
+          balance,
+          pay,
           adults: Number($('adults').textContent),
           children: Number($('children').textContent),
           arrival: $('arrival').value,
@@ -569,12 +622,10 @@
           email: $('gemail').value.trim(),
           phone: `${$('country').value} ${$('phone').value.trim()}`,
           dietary: $('dietary').value,
-          notes: $('notes').value.trim(),
-          payment: document.querySelector('input[name="pay"]:checked').value
+          notes: $('notes').value.trim()
         };
       }
 
-      // Fills the summary card and the review step. Values are set with textContent, never innerHTML.
       function renderSummary() {
         const d = getData();
         $('sum-in').textContent = d.checkIn ? longDate(d.checkIn) : 'Not set';
@@ -583,6 +634,8 @@
         $('sum-room').textContent = d.room;
         $('sum-guests').textContent = guestText(d);
         $('sum-arrival').textContent = d.arrival;
+        $('sum-pay').textContent = d.pay;
+        $('sum-total').textContent = d.nights ? money(d.subtotal) : '\u2014';
 
         $('nights-note').textContent = d.nights
           ? `${plural(d.nights, 'night')} \u00b7 check-out ${longDate(d.checkOut)}`
@@ -591,7 +644,7 @@
         $('rev-stay').textContent = d.nights
           ? `${longDate(d.checkIn)} to ${longDate(d.checkOut)} \u00b7 ${plural(d.nights, 'night')}`
           : 'Dates not set';
-        $('rev-room').textContent = d.room;
+        $('rev-room').textContent = `${d.room} \u00b7 ${money(d.rate)} / night`;
         $('rev-guests').textContent = `${guestText(d)} \u00b7 arriving ${d.arrival}`;
         const extras = [];
         if (d.dietary !== 'None') extras.push(`Dietary: ${d.dietary}`);
@@ -599,9 +652,27 @@
         if (d.notes) extras.push(`Note: ${d.notes}`);
         $('rev-requests').textContent = extras.length ? extras.join(' \u00b7 ') : 'No special requests';
         $('rev-contact').textContent = `${d.name || '\u2014'} \u00b7 ${d.email || '\u2014'} \u00b7 ${d.phone}`;
+
+        // Payment panel
+        $('pay-tag').textContent = d.pay;
+        $('pay-subtotal').textContent = d.nights ? money(d.subtotal) : '\u2014';
+        $('pay-deposit').textContent = money(d.dueNow);
+        $('pay-balance').textContent = money(d.balance);
+        $('pay-total').textContent = d.nights ? money(d.subtotal) : '\u2014';
+        const note = $('pay-note');
+        const detail = $('pay-detail');
+        if (d.pay === 'Pay now') {
+          note.textContent = 'Your card or M-Pesa will be charged the full amount now.';
+          detail.textContent = 'You will be taken to a secure payment page. Your booking is only confirmed once payment succeeds.';
+        } else if (d.pay === 'Pay deposit') {
+          note.textContent = 'A 30% deposit secures your room. The balance is paid at the hotel.';
+          detail.textContent = 'You will be taken to a secure payment page for the deposit. The remaining balance is payable on arrival.';
+        } else {
+          note.textContent = 'No payment is taken now. Our team confirms your room and rate.';
+          detail.textContent = 'Your reservation is held as a request. The front desk will contact you to confirm.';
+        }
       }
 
-      // Steps
       function showStep(n, scroll = true) {
         current = n;
         document.querySelectorAll('.bk-step').forEach(s => { s.hidden = Number(s.dataset.step) !== n; });
@@ -618,6 +689,15 @@
         $('next').hidden = n === 4;
         $('next').textContent = n === 3 ? 'Review booking' : 'Continue';
         $('submit').hidden = n !== 4;
+        // Pay-now button shows only when payment is due now
+        const payMode = document.querySelector('input[name="pay"]:checked').value;
+        $('pay-now').hidden = !(n === 4 && (payMode === 'Pay now' || payMode === 'Pay deposit'));
+        $('submit').hidden = !(n === 4 && payMode === 'Pay at the hotel');
+        if (n === 4) {
+          $('pay-panel').hidden = payMode === 'Pay at the hotel';
+          if (payMode === 'Pay at the hotel') $('submit').hidden = false;
+          else $('submit').hidden = true;
+        }
         $('form-err').textContent = '';
         renderSummary();
         if (scroll) document.querySelector('.booking-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -639,47 +719,62 @@
         });
       });
 
-      // Live updates: clear errors as people type, keep dates and summary in sync
       ['input', 'change'].forEach(ev => {
         form.addEventListener(ev, e => {
           if (e.target.id) clearErr(e.target.id);
           syncMin();
           renderSummary();
+          if (current === 4) {
+            const payMode = document.querySelector('input[name="pay"]:checked').value;
+            $('pay-panel').hidden = payMode === 'Pay at the hotel';
+            $('pay-now').hidden = payMode === 'Pay at the hotel';
+            $('submit').hidden = payMode !== 'Pay at the hotel';
+          }
         });
       });
 
-      // Submission
-      // Connect this to the hotel's reservations system or a form service here.
-      // For now it only simulates sending and returns a reference code.
-      async function submitReservation(data) {
-        await new Promise(resolve => setTimeout(resolve, 800));
+      // ---------- Persistence (localStorage). Replace with a fetch() to your API later. ----------
+      function saveBooking(booking) {
+        try {
+          const list = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+          list.push(booking);
+          localStorage.setItem(STORE_KEY, JSON.stringify(list));
+        } catch (_) { /* storage unavailable */ }
+      }
+
+      function makeRef() {
         return 'RI-' + Date.now().toString(36).slice(-4).toUpperCase() +
                Math.random().toString(36).slice(2, 5).toUpperCase();
       }
 
-      function showConfirmation(d, ref) {
-        lastBooking = { d, ref };
+      // ---------- Simulated payment. Swap in Flutterwave/Pesapal/Stripe/Daraja here. ----------
+      async function payNow(data, ref, amount, mode) {
+        await new Promise(resolve => setTimeout(resolve, 1100));
+        // In production: call your backend to create a payment session, redirect to hosted checkout.
+        return { ok: true, ref, amount, mode, receipt: 'PAY-' + Date.now().toString(36).toUpperCase() };
+      }
+
+      function showConfirmation(d, ref, paid) {
+        lastBooking = { d, ref, paid };
         $('bk-layout').hidden = true;
         const first = d.name.split(' ')[0] || d.name;
+        $('confirm-eyebrow').textContent = paid ? 'Booking confirmed' : 'Request received';
         $('confirm-title').textContent = `Thank you, ${first}`;
-        $('confirm-text').textContent =
-          `Your request for ${plural(d.nights, 'night')} in a ${d.room} from ${longDate(d.checkIn)} to ${longDate(d.checkOut)} has been received. ` +
-          `Our reservations team will confirm your room and rate by email at ${d.email} or by phone.`;
+        let text =
+          `Your request for ${plural(d.nights, 'night')} in a ${d.room} from ${longDate(d.checkIn)} to ${longDate(d.checkOut)} has been received. `;
+        if (paid) {
+          text += `Payment of ${money(d.dueNow)} was successful. A receipt has been sent to ${d.email}. `;
+        } else {
+          text += `No payment was taken. Our reservations team will confirm your room and rate by email at ${d.email} or by phone. `;
+        }
+        $('confirm-text').textContent = text;
         $('confirm-ref').textContent = ref;
         $('bk-confirm').hidden = false;
         $('bk-confirm').scrollIntoView({ behavior: 'smooth', block: 'start' });
         $('bk-confirm').focus({ preventScroll: true });
       }
 
-      form.addEventListener('submit', async e => {
-        e.preventDefault();
-        // Enter key on steps 1 to 3 moves forward instead of submitting
-        if (current < 4) {
-          const bad = check(current);
-          if (bad) bad.focus();
-          else showStep(current + 1);
-          return;
-        }
+      async function handleBooking(payRequested) {
         for (const s of [1, 3, 4]) {
           const bad = check(s);
           if (bad) {
@@ -688,22 +783,77 @@
             return;
           }
         }
-        const btn = $('submit');
+        const data = getData();
+        const payMode = data.pay;
+        const willPay = payRequested && payMode !== 'Pay at the hotel';
+
+        if (willPay && data.dueNow <= 0) {
+          $('form-err').textContent = 'Nothing to pay yet — please choose your dates and room.';
+          return;
+        }
+
+        const btn = willPay ? $('pay-now') : $('submit');
+        const original = btn.textContent;
         btn.disabled = true;
-        btn.textContent = 'Sending\u2026';
+        btn.textContent = willPay ? 'Processing\u2026' : 'Sending\u2026';
+
         try {
-          const data = getData();
-          const ref = await submitReservation(data);
-          showConfirmation(data, ref);
+          const ref = makeRef();
+          let paid = false;
+          let receipt = null;
+          if (willPay) {
+            const result = await payNow(data, ref, data.dueNow, payMode);
+            paid = !!result.ok;
+            receipt = result.receipt;
+          }
+          const status = paid ? 'Paid' : (payMode === 'Pay at the hotel' ? 'Pay at hotel' : 'Pending payment');
+          saveBooking({
+            ref,
+            createdAt: new Date().toISOString(),
+            checkIn: iso(data.checkIn),
+            checkOut: iso(data.checkOut),
+            nights: data.nights,
+            room: data.room,
+            rate: data.rate,
+            subtotal: data.subtotal,
+            dueNow: data.dueNow,
+            balance: data.balance,
+            paymentMethod: payMode,
+            status,
+            receipt,
+            adults: data.adults,
+            children: data.children,
+            arrival: data.arrival,
+            requests: data.requests,
+            dietary: data.dietary,
+            notes: data.notes,
+            guest: { name: data.name, email: data.email, phone: data.phone }
+          });
+          showConfirmation(data, ref, paid);
         } catch (err) {
-          $('form-err').textContent = 'We could not send your request. Please try again, or call the front desk.';
+          $('form-err').textContent = 'We could not complete your request. Please try again, or call the front desk on +254 721 865 906.';
         } finally {
           btn.disabled = false;
-          btn.textContent = 'Request Reservation';
+          btn.textContent = original;
         }
+      }
+
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (current < 4) {
+          const bad = check(current);
+          if (bad) bad.focus();
+          else showStep(current + 1);
+          return;
+        }
+        await handleBooking(false);
       });
 
-      // Add to calendar (.ics file)
+      $('pay-now').addEventListener('click', async () => {
+        await handleBooking(true);
+      });
+
+      // Add to calendar
       $('add-cal').addEventListener('click', () => {
         if (!lastBooking) return;
         const { d, ref } = lastBooking;
@@ -734,7 +884,6 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
-      // Initial state
       syncMin();
       syncSteppers();
       showStep(1, false);

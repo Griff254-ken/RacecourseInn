@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Reservations Admin | Racecourse Inn Hotel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    [hidden] { display: none !important; }
+    body { background: #0f0d0b; }
+    .admin-shell { padding: clamp(30px, 5vw, 60px) 0; }
+    .admin-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 30px; }
+    .admin-head h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; }
+    .admin-head h1 em { font-style: italic; color: var(--gold-soft); }
+    .admin-head p { color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
+
+    .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 26px; }
+    .stat { border: 1px solid var(--line); background: var(--ink-2); padding: 20px 22px; }
+    .stat .k { font-size: 0.62rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
+    .stat .v { font-family: var(--serif); font-size: 2rem; line-height: 1.1; margin-top: 6px; color: var(--ivory); }
+    .stat .s { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+
+    .admin-toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+    .admin-toolbar input, .admin-toolbar select {
+      background: var(--ink-2); border: 1px solid var(--line); color: var(--ivory);
+      font: inherit; font-size: 0.9rem; padding: 10px 12px; min-height: 44px;
+    }
+    .admin-toolbar input { flex: 1; min-width: 220px; }
+    .admin-toolbar button {
+      min-height: 44px; padding: 0 16px; background: none; border: 1px solid var(--gold);
+      color: var(--gold-soft); font: inherit; font-size: 0.72rem; letter-spacing: 0.18em;
+      text-transform: uppercase; cursor: pointer;
+    }
+    .admin-toolbar button:hover { background: var(--gold); color: var(--ink); }
+
+    .admin-table-wrap { border: 1px solid var(--line); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    th, td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 0.9rem; }
+    th { color: var(--gold); font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500; background: var(--ink-2); }
+    tbody tr:hover { background: rgba(201, 164, 100, 0.05); }
+    td .ref { font-family: var(--serif); font-size: 1.05rem; color: var(--ivory); }
+    td .sub { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+    td .amount { color: var(--gold-soft); font-family: var(--serif); font-size: 1.05rem; }
+
+    .pill { display: inline-block; padding: 4px 10px; border: 1px solid var(--line); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; }
+    .pill.paid { border-color: #6fbf8a; color: #8fd3a6; }
+    .pill.pending { border-color: #d9b25f; color: #e6c87a; }
+    .pill.hotel { border-color: #7aa7d9; color: #9dc1e8; }
+    .pill.cancelled { border-color: #c97a6a; color: #e8a58f; }
+
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row-actions button {
+      min-height: 36px; padding: 0 10px; background: none; border: 1px solid var(--line);
+      color: var(--muted); font: inherit; font-size: 0.68rem; letter-spacing: 0.12em;
+      text-transform: uppercase; cursor: pointer;
+    }
+    .row-actions button:hover { border-color: var(--gold); color: var(--gold-soft); }
+    .row-actions button.danger:hover { border-color: #c97a6a; color: #e8a58f; }
+
+    .empty { padding: 50px 20px; text-align: center; color: var(--muted); }
+    .admin-note { margin-top: 22px; padding: 16px 18px; border: 1px dashed var(--line); color: var(--muted); font-size: 0.82rem; }
+    .admin-note strong { color: var(--gold-soft); }
+
+    @media (max-width: 900px) {
+      .admin-stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px) {
+      .admin-stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header id="top-bar">
+    <nav class="nav container" aria-label="Admin navigation">
+      <a href="index.html" class="logo">Racecourse<small>Reservations Admin</small></a>
+      <ul class="nav-links">
+        <li><a href="index.html">Website</a></li>
+        <li><a href="booking.html">New booking</a></li>
+        <li><button type="button" class="btn btn-outline" id="logout">Sign out</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="admin-shell">
+    <div class="container">
+      <div class="admin-head">
+        <div>
+          <span class="eyebrow">Front desk</span>
+          <h1>Reservations <em>dashboard</em></h1>
+          <p>Every request submitted through the booking page, newest first.</p>
+        </div>
+        <div class="admin-toolbar" style="margin:0">
+          <button type="button" id="refresh">Refresh</button>
+          <button type="button" id="export">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="admin-stats" aria-label="Overview">
+        <div class="stat"><div class="k">Bookings</div><div class="v" id="st-total">0</div><div class="s">All time</div></div>
+        <div class="stat"><div class="k">Paid</div><div class="v" id="st-paid">0</div><div class="s">Payment received</div></div>
+        <div class="stat"><div class="k">Pay at hotel</div><div class="v" id="st-hotel">0</div><div class="s">Collect on arrival</div></div>
+        <div class="stat"><div class="k">Revenue</div><div class="v" id="st-rev">KES 0</div><div class="s">Paid + hotel totals</div></div>
+      </div>
+
+      <div class="admin-toolbar">
+        <input type="search" id="search" placeholder="Search reference, guest, email or phone&hellip;" aria-label="Search bookings">
+        <select id="status-filter" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          <option>Paid</option>
+          <option>Pending payment</option>
+          <option>Pay at hotel</option>
+          <option>Confirmed</option>
+          <option>Cancelled</option>
+        </select>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Guest</th>
+              <th>Stay</th>
+              <th>Room</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden>No bookings yet. Submit one from the booking page and hit Refresh.</div>
+      </div>
+
+      <p class="admin-note">
+        <strong>Demo mode.</strong> Bookings are stored in this browser's <code>localStorage</code> under
+        <code>rc_bookings</code>. That is fine for testing the flow, but for real use the admin page must sit behind a
+        server login and read from a database. See the notes below the code.
+      </p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const $ = id => document.getElementById(id);
+      const STORE_KEY = 'rc_bookings';
+      const ADMIN_PIN_KEY = 'rc_admin_ok';
+      const ADMIN_PIN = '2468'; // change this, and move auth to the server
+
+      // Simple gate (demo only)
+      if (sessionStorage.getItem(ADMIN_PIN_KEY) !== '1') {
+        const entered = prompt('Enter admin PIN');
+        if (entered !== ADMIN_PIN) {
+          document.body.innerHTML = '<div style="padding:60px;text-align:center;color:#c9a464;font-family:serif;font-size:1.4rem">Access denied. <a href="index.html" style="color:inherit">Return home</a></div>';
+          return;
+        }
+        sessionStorage.setItem(ADMIN_PIN_KEY, '1');
+      }
+
+      const money = n => 'KES ' + Number(n || 0).toLocaleString('en-KE');
+      const fmtDate = s => {
+        if (!s) return '—';
+        const d = new Date(s + 'T00:00:00');
+        return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      };
+      const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      function load() {
+        try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); }
+        catch (_) { return []; }
+      }
+      function save(list) {
+        localStorage.setItem(STORE_KEY, JSON.stringify(list));
+      }
+
+      function statusClass(s) {
+        if (s === 'Paid' || s === 'Confirmed') return 'paid';
+        if (s === 'Cancelled') return 'cancelled';
+        if (s === 'Pay at hotel') return 'hotel';
+        return 'pending';
+      }
+
+      function render() {
+        const all = load().slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        const q = $('search').value.trim().toLowerCase();
+        const status = $('status-filter').value;
+        const list = all.filter(b => {
+          if (status && b.status !== status) return false;
+          if (!q) return true;
+          const hay = [b.ref, b.guest && b.guest.name, b.guest && b.guest.email, b.guest && b.guest.phone, b.room].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        $('st-total').textContent = all.length;
+        $('st-paid').textContent = all.filter(b => b.status === 'Paid' || b.status === 'Confirmed').length;
+        $('st-hotel').textContent = all.filter(b => b.status === 'Pay at hotel').length;
+        const revenue = all.filter(b => b.status !== 'Cancelled')
+          .reduce((sum, b) => sum + Number(b.status === 'Paid' || b.status === 'Confirmed' ? b.subtotal : b.subtotal), 0);
+        $('st-rev').textContent = money(revenue);
+
+        const tbody = $('rows');
+        tbody.innerHTML = '';
+        $('empty').hidden = list.length !== 0;
+
+        list.forEach(b => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>
+              <div class="ref">${esc(b.ref)}</div>
+              <div class="sub">${esc(new Date(b.createdAt).toLocaleString('en-GB'))}</div>
+            </td>
+            <td>
+              <div>${esc(b.guest && b.guest.name)}</div>
+              <div class="sub">${esc(b.guest && b.guest.email)}</div>
+              <div class="sub">${esc(b.guest && b.guest.phone)}</div>
+            </td>
+            <td>
+              <div>${esc(fmtDate(b.checkIn))}</div>
+              <div class="sub">to ${esc(fmtDate(b.checkOut))} · ${esc(b.nights)} night${b.nights === 1 ? '' : 's'}</div>
+            </td>
+            <td>
+              <div>${esc(b.room)}</div>
+              <div class="sub">${esc(b.adults)} adults${b.children ? ', ' + esc(b.children) + ' children' : ''}</div>
+            </td>
+            <td>
+              <div class="amount">${esc(money(b.subtotal))}</div>
+              <div class="sub">${esc(b.paymentMethod)} · due now ${esc(money(b.dueNow))}</div>
+              <div class="sub">balance ${esc(money(b.balance))}</div>
+            </td>
+            <td><span class="pill ${statusClass(b.status)}">${esc(b.status)}</span></td>
+            <td>
+              <div class="row-actions">
+                <button type="button" data-act="confirm" data-ref="${esc(b.ref)}">Confirm</button>
+                <button type="button" data-act="cancel" data-ref="${esc(b.ref)}">Cancel</button>
+                <button type="button" data-act="delete" data-ref="${esc(b.ref)}" class="danger">Delete</button>
+              </div>
+            </td>`;
+          tbody.appendChild(tr);
+        });
+      }
+
+      $('rows').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-act]');
+        if (!btn) return;
+        const ref = btn.dataset.ref;
+        const act = btn.dataset.act;
+        const list = load();
+        const idx = list.findIndex(b => b.ref === ref);
+        if (idx === -1) return;
+        if (act === 'delete') {
+          if (!confirm(`Delete booking ${ref}? This cannot be undone.`)) return;
+          list.splice(idx, 1);
+        } else if (act === 'confirm') {
+          list[idx].status = 'Confirmed';
+        } else if (act === 'cancel') {
+          list[idx].status = 'Cancelled';
+        }
+        save(list);
+        render();
+      });
+
+      $('search').addEventListener('input', render);
+      $('status-filter').addEventListener('change', render);
+      $('refresh').addEventListener('click', render);
+
+      $('export').addEventListener('click', () => {
+        const all = load();
+        const head = ['Reference','Created','Status','Payment method','Receipt','Check-in','Check-out','Nights','Room','Rate','Subtotal','Due now','Balance','Adults','Children','Arrival','Guest','Email','Phone','Dietary','Requests','Notes'];
+        const rows = all.map(b => [
+          b.ref, b.createdAt, b.status, b.paymentMethod, b.receipt || '',
+          b.checkIn, b.checkOut, b.nights, b.room, b.rate, b.subtotal, b.dueNow, b.balance,
+          b.adults, b.children, b.arrival,
+          b.guest && b.guest.name, b.guest && b.guest.email, b.guest && b.guest.phone,
+          b.dietary, (b.requests || []).join('; '), b.notes
+        ]);
+        const csv = [head, ...rows].map(r => r.map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'racecourse-inn-bookings.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      $('logout').addEventListener('click', () => {
+        sessionStorage.removeItem(ADMIN_PIN_KEY);
+        location.reload();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

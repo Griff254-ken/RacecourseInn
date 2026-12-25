@@ -3,12 +3,247 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Rooms at Racecourse Inn Hotel, Eldoret: Standard Double and Twin rooms with free Wi-Fi.">
+  <meta name="description" content="Rooms at Racecourse Inn Hotel, Eldoret: Standard Double and Twin rooms with free Wi-Fi, continental breakfast and 24-hour front desk.">
   <title>Rooms | Racecourse Inn Hotel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ---- Rooms page — editorial, restrained, Serena/Kempinski-adjacent ---- */
+
+    :root {
+      --ink-deep: #0c0a08;
+      --ink-soft: #14110e;
+      --copper: #b08d57;
+      --rule: rgba(201, 164, 100, 0.28);
+    }
+
+    .rooms-hero {
+      padding: clamp(100px, 14vw, 180px) 0 clamp(60px, 8vw, 100px);
+      text-align: center;
+      border-bottom: 1px solid var(--rule);
+    }
+    .rooms-hero .eyebrow { margin-bottom: 18px; }
+    .rooms-hero h1 {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(2.8rem, 6vw, 4.6rem);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      margin-bottom: 22px;
+    }
+    .rooms-hero h1 em {
+      font-style: italic;
+      font-weight: 300;
+      color: var(--gold-soft);
+    }
+    .rooms-hero .lead {
+      max-width: 520px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.7;
+    }
+
+    /* ---- Room entries: editorial split, not cards ---- */
+
+    .room-entry {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: clamp(420px, 52vw, 600px);
+      border-bottom: 1px solid var(--rule);
+    }
+    .room-entry:nth-child(even) .room-visual { order: 2; }
+    .room-entry:nth-child(even) .room-content { order: 1; }
+
+    .room-visual {
+      position: relative;
+      background: var(--ink-soft);
+      display: flex;
+      align-items: flex-end;
+      padding: clamp(28px, 4vw, 48px);
+      overflow: hidden;
+    }
+    .room-visual::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 20%, rgba(201, 164, 100, 0.09), transparent 60%),
+        linear-gradient(160deg, var(--ink-soft) 0%, var(--ink-deep) 100%);
+    }
+    .room-visual .visual-label {
+      position: relative;
+      z-index: 1;
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      line-height: 1;
+      color: rgba(245, 240, 232, 0.14);
+      letter-spacing: -0.02em;
+      user-select: none;
+    }
+    .room-visual .visual-index {
+      position: absolute;
+      top: clamp(28px, 4vw, 48px);
+      left: clamp(28px, 4vw, 48px);
+      z-index: 1;
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--copper);
+    }
+
+    .room-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(36px, 5vw, 72px) clamp(28px, 5vw, 64px);
+    }
+    .room-content .room-kicker {
+      font-size: 0.62rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .room-content h2 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2rem, 3.6vw, 2.9rem);
+      line-height: 1.1;
+      margin-bottom: 18px;
+      letter-spacing: -0.01em;
+    }
+    .room-content p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.75;
+      max-width: 42ch;
+      margin-bottom: 28px;
+    }
+
+    .room-specs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--rule);
+      margin-bottom: 32px;
+    }
+    .room-specs div {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 0.84rem;
+    }
+    .room-specs div:nth-child(odd) { padding-right: 16px; }
+    .room-specs div:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--rule); }
+    .room-specs dt {
+      color: var(--muted);
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    .room-specs dd {
+      color: var(--gold-soft);
+      font-family: var(--serif);
+      font-size: 1rem;
+    }
+
+    .room-content .btn {
+      align-self: flex-start;
+      min-width: 200px;
+    }
+
+    /* ---- Inclusions band ---- */
+
+    .inclusions {
+      padding: clamp(70px, 10vw, 120px) 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .inclusions-head {
+      text-align: center;
+      margin-bottom: clamp(40px, 6vw, 64px);
+    }
+    .inclusions-head h2 {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(2rem, 3.6vw, 2.8rem);
+      line-height: 1.1;
+    }
+    .inclusions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--rule);
+    }
+    .inclusion {
+      padding: 28px 24px 32px;
+      border-bottom: 1px solid var(--rule);
+      border-right: 1px solid var(--rule);
+    }
+    .inclusion:last-child { border-right: 0; }
+    .inclusion .inc-num {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      color: var(--copper);
+      margin-bottom: 12px;
+      display: block;
+    }
+    .inclusion h3 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+    .inclusion p {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.65;
+    }
+
+    /* ---- Policy note ---- */
+
+    .policy-band {
+      padding: clamp(50px, 7vw, 80px) 0;
+      text-align: center;
+    }
+    .policy-band p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.8;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .policy-band a {
+      color: var(--gold-soft);
+      border-bottom: 1px solid var(--gold);
+    }
+
+    /* ---- Responsive ---- */
+
+    @media (max-width: 900px) {
+      .room-entry { grid-template-columns: 1fr; min-height: 0; }
+      .room-entry:nth-child(even) .room-visual { order: 0; }
+      .room-entry:nth-child(even) .room-content { order: 1; }
+      .room-visual { min-height: 220px; }
+      .inclusions-grid { grid-template-columns: 1fr 1fr; }
+      .inclusion:nth-child(2) { border-right: 0; }
+      .inclusion:nth-child(3) { border-right: 1px solid var(--rule); }
+    }
+    @media (max-width: 560px) {
+      .room-specs { grid-template-columns: 1fr; }
+      .room-specs div:nth-child(odd) { padding-right: 0; }
+      .room-specs div:nth-child(even) { padding-left: 0; border-left: 0; }
+      .inclusions-grid { grid-template-columns: 1fr; }
+      .inclusion { border-right: 0 !important; }
+      .room-content .btn { width: 100%; text-align: center; }
+    }
+  </style>
 </head>
 <body>
 
@@ -28,54 +263,95 @@
   </header>
 
   <main>
-    <section class="page-hero">
+
+    <!-- Hero -->
+    <section class="rooms-hero">
       <div class="container reveal">
         <span class="eyebrow center">Accommodation</span>
-        <h1>Rooms <em>&amp;</em> comfort</h1>
-        <p class="lead">Calm, practical rooms with premium bedding and the essentials for a restful night.</p>
+        <h1>Rooms <em>&amp;</em> rest</h1>
+        <p class="lead">Eighty-three rooms on Kisumu Road, each with a desk, cable television and a private bathroom. Breakfast is included.</p>
       </div>
     </section>
 
-    <section style="padding-top:0">
-      <div class="container room-list">
-        <article class="room reveal">
-          <div class="room-art"><span>Standard Double</span></div>
-          <div class="room-body">
-            <h3>Standard Double</h3>
-            <p>Premium bedding, a work desk, free Wi-Fi and a private bathroom with a separate sitting area.</p>
-            <div class="room-meta"><span>Premium bedding</span><span>Work desk</span><span>Free Wi-Fi</span><span>Television</span></div>
-            <a href="booking.html?room=Standard%20Double" class="btn btn-outline">Reserve This Room</a>
-          </div>
-        </article>
-        <article class="room reveal">
-          <div class="room-art"><span>Twin</span></div>
-          <div class="room-body">
-            <h3>Twin Room</h3>
-            <p>A comfortable room with a twin bed, free Wi-Fi and daily housekeeping for shorter stays.</p>
-            <div class="room-meta"><span>Sleeps 2</span><span>Twin bed</span><span>Free Wi-Fi</span></div>
-            <a href="booking.html?room=Twin" class="btn btn-outline">Reserve This Room</a>
-          </div>
-        </article>
+    <!-- Room 01: Standard Double -->
+    <article class="room-entry reveal">
+      <div class="room-visual">
+        <span class="visual-index">01 / 02</span>
+        <span class="visual-label">Double</span>
       </div>
-      <div class="container" style="text-align:center; margin-top:48px">
-        <p class="muted">Check current availability and rates with our reservations team. Pets are not permitted.</p>
+      <div class="room-content">
+        <span class="room-kicker">Standard Double</span>
+        <h2>A king bed,<br>a quiet desk.</h2>
+        <p>One king bed, a separate sitting area and a private bathroom with shower. Cable television, complimentary toiletries and daily housekeeping. The room is built for a restful night and a clear morning.</p>
+        <dl class="room-specs">
+          <div><dt>Bed</dt><dd>1 King</dd></div>
+          <div><dt>Sleeps</dt><dd>2</dd></div>
+          <div><dt>Bathroom</dt><dd>Private, shower</dd></div>
+          <div><dt>View</dt><dd>Courtyard or road</dd></div>
+        </dl>
+        <a href="booking.html?room=Standard%20Double" class="btn btn-outline">Reserve This Room</a>
       </div>
-    </section>
+    </article>
 
-    <section class="alt">
+    <!-- Room 02: Twin -->
+    <article class="room-entry reveal">
+      <div class="room-visual">
+        <span class="visual-index">02 / 02</span>
+        <span class="visual-label">Twin</span>
+      </div>
+      <div class="room-content">
+        <span class="room-kicker">Standard Twin</span>
+        <h2>Two beds,<br>one easy stay.</h2>
+        <p>Twin beds for colleagues or friends travelling together. Free Wi-Fi, a work desk and cable television. Housekeeping is daily, and the front desk is staffed around the clock.</p>
+        <dl class="room-specs">
+          <div><dt>Bed</dt><dd>2 Twin</dd></div>
+          <div><dt>Sleeps</dt><dd>2</dd></div>
+          <div><dt>Bathroom</dt><dd>Private, shower</dd></div>
+          <div><dt>View</dt><dd>Courtyard or road</dd></div>
+        </dl>
+        <a href="booking.html?room=Twin" class="btn btn-outline">Reserve This Room</a>
+      </div>
+    </article>
+
+    <!-- Inclusions -->
+    <section class="inclusions">
       <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow center">Included in every room</span>
+        <div class="inclusions-head reveal">
+          <span class="eyebrow center">Included with every room</span>
           <h2>The essentials</h2>
         </div>
-        <div class="amenity-grid reveal">
-          <div class="amenity"><span class="num">I.</span><h3>Wi-Fi</h3><p>Free wireless internet in rooms and public areas.</p></div>
-          <div class="amenity"><span class="num">II.</span><h3>Breakfast</h3><p>A complimentary continental breakfast, 7:00 AM to 10:00 AM.</p></div>
-          <div class="amenity"><span class="num">III.</span><h3>Housekeeping</h3><p>Daily housekeeping and laundry service.</p></div>
-          <div class="amenity"><span class="num">IV.</span><h3>Room service</h3><p>Available around the clock from the 24-hour front desk.</p></div>
+        <div class="inclusions-grid reveal">
+          <div class="inclusion">
+            <span class="inc-num">I.</span>
+            <h3>Breakfast</h3>
+            <p>Complimentary continental breakfast, served daily from 7:00 to 10:00 AM.</p>
+          </div>
+          <div class="inclusion">
+            <span class="inc-num">II.</span>
+            <h3>Wi-Fi</h3>
+            <p>Free wireless internet in every room and in the public areas.</p>
+          </div>
+          <div class="inclusion">
+            <span class="inc-num">III.</span>
+            <h3>Front desk</h3>
+            <p>Staffed 24 hours. Room service is available around the clock.</p>
+          </div>
+          <div class="inclusion">
+            <span class="inc-num">IV.</span>
+            <h3>Parking</h3>
+            <p>Free self-parking on site. Laundry and dry cleaning available.</p>
+          </div>
         </div>
       </div>
     </section>
+
+    <!-- Policy note -->
+    <section class="policy-band">
+      <div class="container reveal">
+        <p>Check-in is from 2:00 PM; check-out is by 10:00 AM. Children are welcome. Pets are not permitted. For current rates and availability, <a href="booking.html">reserve online</a> or call <a href="tel:+254721865906">+254 721 865 906</a>.</p>
+      </div>
+    </section>
+
   </main>
 
   <footer>

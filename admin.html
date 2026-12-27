@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="api-base" content=""><!-- Leave empty for same-origin. Or set to https://race-back-zmx5.onrender.com/api for cross-origin. -->
 <title>Reservations admin | Racecourse Inn</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230b0b0c%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2246%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2238%22%20text-anchor%3D%22middle%22%20fill%3D%22%23c9a464%22%3ER%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,12 +24,19 @@
   :focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
   a { color: var(--gold-soft); }
 
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--gold); background: var(--gold); color: var(--ink); font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; border-radius: 2px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--gold); background: var(--gold); color: var(--ink); font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; border-radius: 2px; transition: filter .15s, opacity .15s; }
+  .btn:hover:not(:disabled) { filter: brightness(1.08); }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
   .btn.ghost { background: none; color: var(--gold-soft); }
+  .btn.ghost:hover:not(:disabled) { background: rgba(201,164,100,.1); }
   .btn.danger { background: none; border-color: var(--bad); color: var(--bad); }
+  .btn.danger:hover:not(:disabled) { background: rgba(232,165,143,.1); }
   .btn.sm { min-height: 32px; padding: 0 10px; font-size: 13px; }
-  .inp { width: 100%; min-height: 42px; padding: 9px 12px; background: var(--ink-3); border: 1px solid var(--line); border-radius: 2px; }
+  .btn .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .inp { width: 100%; min-height: 42px; padding: 9px 12px; background: var(--ink-3); border: 1px solid var(--line); border-radius: 2px; transition: border-color .15s; }
+  .inp:focus { border-color: var(--gold); outline: none; }
   textarea.inp { resize: vertical; }
   .lbl { display: grid; gap: 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .lbl.full, .full { grid-column: 1 / -1; }
@@ -90,9 +98,37 @@
   .login-card { width: min(390px, 100%); display: grid; gap: 14px; padding: 32px; background: var(--ink-2); border: 1px solid var(--line); }
   .login-card h1 { font-size: 2rem; }
 
-  .toasts { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; gap: 8px; z-index: 30; }
-  .toast { padding: 10px 16px; background: var(--ivory); color: var(--ink); }
-  .toast.bad { background: var(--bad); }
+  /* ---------- Toasts ---------- */
+  .toasts {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    display: grid; gap: 8px; z-index: 30;
+    width: min(92vw, 420px);
+    pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto;
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 14px;
+    background: var(--ink-3); color: var(--ivory);
+    border: 1px solid var(--line); border-left: 3px solid var(--gold);
+    border-radius: 3px;
+    box-shadow: 0 12px 30px -12px rgba(0,0,0,.7);
+    font-size: 13.5px; line-height: 1.35;
+    cursor: pointer;
+    animation: toast-in .18s ease-out;
+  }
+  .toast .ic { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+  .toast .msg { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .toast.ok { border-left-color: var(--ok); }
+  .toast.ok .ic { color: var(--ok); }
+  .toast.bad { border-left-color: var(--bad); color: #ffd9cc; }
+  .toast.bad .ic { color: var(--bad); }
+  .toast.info { border-left-color: var(--gold); }
+  .toast.info .ic { color: var(--gold); }
+  .toast.leaving { animation: toast-out .18s ease-in forwards; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes toast-out { to { opacity: 0; transform: translateY(8px) scale(.98); } }
+  @media (prefers-reduced-motion: reduce) { .toast, .toast.leaving { animation: none; } }
 
   @media (max-width: 860px) {
     .shell { grid-template-columns: minmax(0, 1fr); }
@@ -111,7 +147,7 @@
   <form class="login-card" id="loginForm" novalidate>
     <div class="brand">Racecourse Inn<small>Reservations admin</small></div>
     <h1>Sign in</h1>
-    <p class="muted" style="margin:0">Use your staff account. The same sign-in works for the support console.</p>
+    <p class="muted" style="margin:0">Use your staff account.</p>
     <p class="banner bad" id="loginErr" role="alert" hidden></p>
     <label class="lbl">Email<input class="inp" id="lEmail" type="email" autocomplete="username"></label>
     <label class="lbl">Password<input class="inp" id="lPass" type="password" autocomplete="current-password"></label>
@@ -179,7 +215,7 @@
         </div>
       </section>
 
-      <!-- HOTEL ROOMS (individual rooms) -->
+      <!-- HOTEL ROOMS -->
       <section data-panel="units" hidden>
         <h1>Hotel rooms</h1>
         <p class="sub">Add each room in the hotel by its number and type. Room counts for each type come from this list, so online availability follows it. Rooms marked out of service are not sold.</p>
@@ -211,7 +247,7 @@
       <!-- ROOM TYPES -->
       <section data-panel="rooms" hidden>
         <h1>Room types</h1>
-        <p class="sub">Set each type's name, description, rate and occupancy. The number of rooms of each type is counted from Hotel rooms. Changes reach guests on the next page load. Date-specific rates and blackouts are not on this page yet.</p>
+        <p class="sub">Set each type's name, description, rate and occupancy. The number of rooms of each type is counted from Hotel rooms.</p>
         <div class="split">
           <div class="card">
             <button class="btn ghost sm" id="roomNew" type="button" style="margin-bottom:12px">Add room type</button>
@@ -276,18 +312,27 @@
   </aside>
 </div>
 
-<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
 
 <script>
 (() => {
 'use strict';
 
 /* ==========================================================================
-   Reservations admin. Every value shown or saved here is read from and
-   written to the backend. Endpoints and shapes: booking-api-contract.md, section 5.1.
+   CONNECTION
+   --------------------------------------------------------------------------
+   The backend base URL lives in <meta name="api-base">.
+   - Empty → same origin. Every request goes to /api/admin/...
+   - Full URL → cross-origin. Every request goes to <base>/admin/...
+   Set the site's origin in the backend's ALLOWED_ORIGINS env var, or the
+   browser will block the requests with a CORS error.
    ========================================================================== */
+const API_BASE = (document.querySelector('meta[name="api-base"]')?.content || '').replace(/\/$/, '');
+// API_ROOT is the path we prepend to each endpoint. When API_BASE is set we
+// assume it already includes /api (as documented), otherwise we use '/api'.
+const API_ROOT = API_BASE || '/api';
 
-const TOKEN_KEY = 'rc_admin_token_v1';   // shared with admin-console.html
+const TOKEN_KEY = 'rc_admin_token_v1';
 const DAY = 864e5;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_INVENTORY_NIGHTS = 62;
@@ -346,14 +391,14 @@ const S = {
   settingsLoaded: false,
   rooms: [],
   roomsLoaded: false,
-  roomCur: null,                       // room object being edited, or null for a new room
+  roomCur: null,
   bk: { items: [], cursor: null, total: null, seq: 0 },
   inv: { seq: 0 },
   drawerRef: null,
   pollTimer: null,
   units: [],
   unitsLoaded: false,
-  unitCur: null                        // hotel room being edited, or null for a new one
+  unitCur: null
 };
 
 /* ------------------------------ Helpers ------------------------------ */
@@ -395,13 +440,39 @@ function statusChip(s) {
   return `<span class="chip ${m.tone}">${esc(m.label)}</span>`;
 }
 
-function toast(msg, bad) {
-  const t = document.createElement('div');
-  t.className = 'toast' + (bad ? ' bad' : '');
-  t.textContent = msg;
-  $('#toasts').append(t);
-  setTimeout(() => t.remove(), 3800);
+/* ------------------------------ Toasts ------------------------------ */
+const TOAST_ICONS = {
+  ok:   '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>',
+  bad:  '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+  info: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>'
+};
+
+/**
+ * Show a toast.
+ * @param {string} msg       the message
+ * @param {'ok'|'bad'|'info'} kind  tone (default 'info')
+ * @param {number} ms        how long before auto-dismiss (default 3800; 0 = stay until clicked)
+ */
+function toast(msg, kind = 'info', ms = 3800) {
+  if (!msg) return;
+  const host = $('#toasts');
+  const node = document.createElement('div');
+  node.className = 'toast ' + kind;
+  node.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
+  node.innerHTML = (TOAST_ICONS[kind] || TOAST_ICONS.info) + '<span class="msg"></span>';
+  node.querySelector('.msg').textContent = msg;
+  const remove = () => {
+    node.classList.add('leaving');
+    node.addEventListener('animationend', () => node.remove(), { once: true });
+    setTimeout(() => node.remove(), 250); // fallback if animation is disabled
+  };
+  node.addEventListener('click', remove);
+  host.appendChild(node);
+  if (ms > 0) setTimeout(remove, ms);
+  // Cap visible toasts so a burst doesn't fill the screen.
+  while (host.children.length > 4) host.firstElementChild.remove();
 }
+
 function banner(msg, tone = 'bad') {
   const b = $('#banner');
   if (!msg) { b.hidden = true; b.textContent = ''; return; }
@@ -415,32 +486,56 @@ class ApiError extends Error {
   constructor(status, message, errors) { super(message); this.status = status; this.errors = errors || {}; }
 }
 
+/**
+ * Call the booking backend.
+ * `path` is the endpoint path *after* the API root, e.g. '/admin/booking/settings'.
+ * The full URL becomes <API_ROOT><path>.
+ */
 async function api(method, path, body, opts = {}) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 20000);
+  const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs || 20000);
   const headers = { Accept: 'application/json' };
   if (S.token) headers.Authorization = 'Bearer ' + S.token;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
+
+  const url = API_ROOT + path;
+
   let res;
   try {
-    res = await fetch(path, {
-      method, headers, credentials: 'same-origin', signal: ctrl.signal,
+    res = await fetch(url, {
+      method, headers, signal: ctrl.signal,
+      // Only send cookies when on the same origin — cross-origin uses Bearer.
+      credentials: API_BASE ? 'omit' : 'same-origin',
       body: body !== undefined ? JSON.stringify(body) : undefined
     });
-  } catch {
-    throw new ApiError(0, navigator.onLine ? 'The server did not respond. Please try again.' : 'You appear to be offline.');
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      throw new ApiError(0, 'The server took too long to respond. Please try again.');
+    }
+    if (!navigator.onLine) {
+      throw new ApiError(0, 'You appear to be offline. Check your connection and try again.');
+    }
+    throw new ApiError(0, 'Can\u2019t reach the booking server. Please try again in a moment.');
   } finally {
     clearTimeout(timer);
   }
+
   const text = await res.text();
   let data = null;
   if (text) { try { data = JSON.parse(text); } catch { data = null; } }
+
   if (res.status === 401 && !opts.noAuth) {
     signedOut();
     throw new ApiError(401, 'Your session has ended. Please sign in again.');
   }
   if (!res.ok) {
-    throw new ApiError(res.status, (data && (data.detail || data.title)) || 'Something went wrong. Please try again.', data && data.errors);
+    const detail = (data && (data.detail || data.title)) ||
+      (res.status === 403 ? 'You don\u2019t have permission for that.' :
+       res.status === 404 ? 'That record no longer exists.' :
+       res.status === 429 ? 'Too many requests. Please slow down.' :
+       res.status >= 500 ? 'The server had a problem. Please try again.' :
+       'Something went wrong. Please try again.');
+    throw new ApiError(res.status, detail, data && data.errors);
   }
   return data;
 }
@@ -460,6 +555,11 @@ function readToken() {
 function showLogin() {
   $('#app').hidden = true;
   $('#login').hidden = false;
+  // Remember the last email so the user doesn't retype it.
+  try {
+    const last = localStorage.getItem('rc_admin_email');
+    if (last && !$('#lEmail').value) $('#lEmail').value = last;
+  } catch {}
   setTimeout(() => { try { $('#lEmail').focus(); } catch {} }, 50);
 }
 
@@ -483,6 +583,7 @@ async function enterApp() {
     await loadSettings();
   } catch (e) {
     banner(e.message || 'Could not load settings.');
+    toast(e.message || 'Could not load settings.', 'bad');
   }
   const from = todayIn(S.tz);
   if (!ISO.test($('#invFrom').value)) $('#invFrom').value = from;
@@ -549,36 +650,49 @@ function showErrors(form, errors, msg) {
   }
   const text = msg || unmatched.join(' ') || 'Please check the highlighted fields.';
   banner(text);
+  toast(text, 'bad');
 }
 
-/**
- * Save one record. Resolves to the saved record, or null if the save did not go through.
- * A 409 calls onConflict so the caller can reload the latest version.
- */
-async function saveForm(form, fields, { method, path, version, skip = [] }) {
+/** Put a small spinner on a submit button while the save is in flight. */
+function setBtnBusy(btn, busy, busyLabel) {
+  if (!btn) return;
+  if (busy) {
+    btn.dataset.label = btn.textContent;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>' + (busyLabel || 'Saving\u2026');
+  } else {
+    btn.disabled = false;
+    btn.textContent = btn.dataset.label || btn.textContent;
+  }
+}
+
+async function saveForm(form, fields, { method, path, version, skip = [], busyLabel }) {
   clearErrors(form);
   const body = readForm(form, fields, skip);
   if (version !== undefined) body.version = version;
   const btn = form.querySelector('[type="submit"]');
-  if (btn) btn.disabled = true;
+  setBtnBusy(btn, true, busyLabel);
   try {
     const saved = await api(method, path, body);
     banner('');
-    toast('Saved');
+    toast('Saved', 'ok');
     return { ok: true, saved };
   } catch (e) {
     if (e.status === 422) showErrors(form, e.errors || {}, e.message);
-    else if (e.status === 409) banner('This was changed elsewhere while you were editing. The latest version has been loaded.', 'warn');
-    else banner(e.message || 'Could not save. Please try again.');
+    else if (e.status === 409) {
+      banner('This was changed elsewhere while you were editing. The latest version has been loaded.', 'warn');
+      toast('Someone else changed this — reloaded the latest version.', 'info');
+    }
+    else { banner(e.message || 'Could not save. Please try again.'); toast(e.message || 'Could not save.', 'bad'); }
     return { ok: false, conflict: e.status === 409 };
   } finally {
-    if (btn) btn.disabled = false;
+    setBtnBusy(btn, false);
   }
 }
 
 /* ------------------------------ Settings ------------------------------ */
 async function loadSettings() {
-  const r = await api('GET', '/api/admin/booking/settings');
+  const r = await api('GET', '/admin/booking/settings');
   S.currency = (r.hotel && r.hotel.currency) || S.currency;
   S.tz = (r.hotel && r.hotel.timezone) || S.tz;
   renderFields($('#hotelForm [data-fields]'), HOTEL_FIELDS, r.hotel || {});
@@ -589,12 +703,12 @@ async function loadSettings() {
 }
 
 function bindSettingsForms() {
-  const section = (formId, fields, name, label) => {
+  const section = (formId, fields, name) => {
     const form = $(formId);
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const version = S.settings && S.settings[name] ? S.settings[name].version : undefined;
-      const res = await saveForm(form, fields, { method: 'PUT', path: `/api/admin/booking/settings/${name}`, version });
+      const res = await saveForm(form, fields, { method: 'PUT', path: `/admin/booking/settings/${name}`, version });
       if (res.ok) {
         S.settings[name] = Object.assign({}, S.settings[name], res.saved);
         if (name === 'hotel') {
@@ -603,7 +717,7 @@ function bindSettingsForms() {
         }
       } else if (res.conflict) {
         S.settingsLoaded = false;
-        loadSettings().catch(err => banner(err.message));
+        loadSettings().catch(err => { banner(err.message); toast(err.message, 'bad'); });
       }
     });
   };
@@ -614,7 +728,7 @@ function bindSettingsForms() {
 
 /* ------------------------------ Room types ------------------------------ */
 async function fetchRooms() {
-  const rooms = await api('GET', '/api/admin/booking/rooms');
+  const rooms = await api('GET', '/admin/booking/rooms');
   S.rooms = Array.isArray(rooms) ? rooms : [];
   S.roomsLoaded = true;
 }
@@ -622,7 +736,7 @@ async function fetchRooms() {
 async function loadRooms(selectId) {
   const first = !S.roomsLoaded;
   try { await fetchRooms(); }
-  catch (e) { banner(e.message); return; }
+  catch (e) { banner(e.message); toast(e.message, 'bad'); return; }
   const want = selectId !== undefined ? selectId : (S.roomCur ? S.roomCur.id : (first && S.rooms.length ? S.rooms[0].id : null));
   openRoomForm(S.rooms.find(r => r.id === want) || null);
 }
@@ -659,17 +773,14 @@ function bindRooms() {
     const form = e.currentTarget;
     const room = S.roomCur;
     const res = room
-      ? await saveForm(form, ROOM_FIELDS, { method: 'PUT', path: `/api/admin/booking/rooms/${enc(room.id)}`, version: room.version, skip: ['id', 'totalUnits'] })
-      : await saveForm(form, ROOM_FIELDS, { method: 'POST', path: '/api/admin/booking/rooms', skip: ['totalUnits'] });
-    if (res.ok) {
-      await loadRooms(res.saved.id);
-    } else if (res.conflict) {
-      await loadRooms(room ? room.id : null);
-    }
+      ? await saveForm(form, ROOM_FIELDS, { method: 'PUT', path: `/admin/booking/rooms/${enc(room.id)}`, version: room.version, skip: ['id', 'totalUnits'] })
+      : await saveForm(form, ROOM_FIELDS, { method: 'POST', path: '/admin/booking/rooms', skip: ['totalUnits'] });
+    if (res.ok) await loadRooms(res.saved.id);
+    else if (res.conflict) await loadRooms(room ? room.id : null);
   });
 }
 
-/* ------------------------------ Hotel rooms (individual rooms) ------------------------------ */
+/* ------------------------------ Hotel rooms ------------------------------ */
 const UNIT_STATUS = {
   available:      { label: 'Available',      tone: 'ok' },
   out_of_service: { label: 'Out of service', tone: 'bad' }
@@ -684,19 +795,14 @@ const UNIT_FIELDS = [
 ];
 
 async function fetchUnits() {
-  const units = await api('GET', '/api/admin/booking/units');
+  const units = await api('GET', '/admin/booking/units');
   S.units = Array.isArray(units) ? units : [];
   S.unitsLoaded = true;
 }
 
 async function loadUnits(selectId) {
-  try {
-    await fetchRooms();
-    await fetchUnits();
-  } catch (e) {
-    banner(e.message);
-    return;
-  }
+  try { await fetchRooms(); await fetchUnits(); }
+  catch (e) { banner(e.message); toast(e.message, 'bad'); return; }
   const want = selectId !== undefined ? selectId : (S.unitCur ? S.unitCur.id : null);
   openUnitForm(S.units.find(u => u.id === want) || null);
 }
@@ -728,7 +834,10 @@ function openUnitForm(unit) {
   $('#unitFormTitle').textContent = unit ? `Room ${unit.number}` : 'Add a hotel room';
   renderFields($('#unitForm [data-fields]'), UNIT_FIELDS, unit || {});
   clearErrors($('#unitForm'));
-  if (!unit && !S.rooms.length) banner('Add a room type first, on the Room types page.', 'warn');
+  if (!unit && !S.rooms.length) {
+    banner('Add a room type first, on the Room types page.', 'warn');
+    toast('Add a room type first, on the Room types page.', 'info');
+  }
   renderUnitTable();
 }
 
@@ -743,8 +852,8 @@ function bindUnits() {
     const form = e.currentTarget;
     const unit = S.unitCur;
     const res = unit
-      ? await saveForm(form, UNIT_FIELDS, { method: 'PUT', path: `/api/admin/booking/units/${enc(unit.id)}`, version: unit.version })
-      : await saveForm(form, UNIT_FIELDS, { method: 'POST', path: '/api/admin/booking/units' });
+      ? await saveForm(form, UNIT_FIELDS, { method: 'PUT', path: `/admin/booking/units/${enc(unit.id)}`, version: unit.version })
+      : await saveForm(form, UNIT_FIELDS, { method: 'POST', path: '/admin/booking/units' });
     if (res.ok) await loadUnits(res.saved.id);
     else if (res.conflict) await loadUnits(unit ? unit.id : null);
   });
@@ -762,14 +871,14 @@ function bkQuery(cursor) {
 async function loadBookings(more) {
   const seq = ++S.bk.seq;
   try {
-    const r = await api('GET', '/api/admin/booking/bookings?' + bkQuery(more ? S.bk.cursor : null));
+    const r = await api('GET', '/admin/booking/bookings?' + bkQuery(more ? S.bk.cursor : null));
     if (seq !== S.bk.seq) return;
     S.bk.items = more ? S.bk.items.concat(r.items || []) : (r.items || []);
     S.bk.cursor = r.nextCursor || null;
     S.bk.total = r.total ?? null;
     renderBookings();
   } catch (e) {
-    if (seq === S.bk.seq) banner(e.message);
+    if (seq === S.bk.seq) { banner(e.message); toast(e.message, 'bad'); }
   }
 }
 
@@ -806,11 +915,14 @@ async function openBooking(ref) {
   $('#dErr').textContent = '';
   $('#dReason').value = '';
   try {
-    const b = await api('GET', `/api/admin/booking/bookings/${enc(ref)}`);
+    const b = await api('GET', `/admin/booking/bookings/${enc(ref)}`);
     if (S.drawerRef !== ref) return;
     renderDrawer(b);
   } catch (e) {
-    if (S.drawerRef === ref) $('#dBody').innerHTML = `<p class="err">${esc(e.message)}</p>`;
+    if (S.drawerRef === ref) {
+      $('#dBody').innerHTML = `<p class="err">${esc(e.message)}</p>`;
+      toast(e.message, 'bad');
+    }
   }
 }
 
@@ -856,34 +968,39 @@ function renderActions(b) {
     btn.type = 'button';
     btn.className = 'btn ' + (a.danger ? 'danger' : 'ghost');
     btn.textContent = a.label;
-    btn.addEventListener('click', () => runAction(b, a));
+    btn.addEventListener('click', () => runAction(b, a, btn));
     box.append(btn);
   }
 }
 
-async function runAction(b, a) {
+async function runAction(b, a, btn) {
   const reason = $('#dReason').value.trim();
   $('#dErr').textContent = '';
   if (a.needsReason && reason.length < 3) {
     $('#dErr').textContent = 'Add a short note or reason first.';
     $('#dReason').focus();
+    toast('Add a short note or reason first.', 'info');
     return;
   }
   if (a.danger && !window.confirm(`${a.label} for booking ${b.reference}?`)) return;
   $$('#dActions button').forEach(x => { x.disabled = true; });
+  setBtnBusy(btn, true, a.label + '\u2026');
   try {
-    await api('POST', `/api/admin/booking/bookings/${enc(b.reference)}/actions`, { action: a.action, reason, version: b.version });
-    toast(`${a.label}: done`);
+    await api('POST', `/admin/booking/bookings/${enc(b.reference)}/actions`, { action: a.action, reason, version: b.version });
+    toast(`${a.label}: done`, 'ok');
     loadBookings(false);
     await openBooking(b.reference);
   } catch (e) {
     if (S.drawerRef !== b.reference) return;
     if (e.status === 409) {
       $('#dErr').textContent = 'This booking changed while you were viewing it. The latest version is shown.';
+      toast('This booking changed — reloaded the latest version.', 'info');
       await openBooking(b.reference);
     } else {
       $('#dErr').textContent = e.message;
+      toast(e.message, 'bad');
       $$('#dActions button').forEach(x => { x.disabled = false; });
+      setBtnBusy(btn, false);
     }
   }
 }
@@ -937,11 +1054,11 @@ async function loadInventory() {
   const seq = ++S.inv.seq;
   box.innerHTML = '<p class="muted" style="padding:16px">Loading&hellip;</p>';
   try {
-    const r = await api('GET', `/api/admin/booking/inventory?from=${enc(from)}&to=${enc(to)}`);
+    const r = await api('GET', `/admin/booking/inventory?from=${enc(from)}&to=${enc(to)}`);
     if (seq !== S.inv.seq) return;
     renderInventory(r);
   } catch (e) {
-    if (seq === S.inv.seq) { box.innerHTML = ''; banner(e.message); }
+    if (seq === S.inv.seq) { box.innerHTML = ''; banner(e.message); toast(e.message, 'bad'); }
   }
 }
 
@@ -978,7 +1095,7 @@ function showView(name) {
   if (name === 'rooms' && !S.roomsLoaded) loadRooms();
   if (name === 'units' && !S.unitsLoaded) loadUnits();
   if (['hotel', 'rules', 'policy'].includes(name) && !S.settingsLoaded) {
-    loadSettings().catch(e => banner(e.message));
+    loadSettings().catch(e => { banner(e.message); toast(e.message, 'bad'); });
   }
 }
 
@@ -1012,25 +1129,29 @@ $('#loginForm').addEventListener('submit', async e => {
     return;
   }
   const btn = $('#loginBtn');
-  btn.disabled = true;
+  setBtnBusy(btn, true, 'Signing in\u2026');
   try {
-    const r = await api('POST', '/api/admin/login', { email, password, remember }, { noAuth: true });
+    const r = await api('POST', '/admin/login', { email, password, remember }, { noAuth: true });
     S.token = r.token;
     S.admin = r.admin;
     saveToken(r.token, remember);
+    try { localStorage.setItem('rc_admin_email', email); } catch {}
     $('#lPass').value = '';
     await enterApp();
+    toast('Signed in. Welcome back.', 'ok');
   } catch (ex) {
     err.textContent = ex.message || 'Sign in failed. Check your details and try again.';
     err.hidden = false;
+    toast(err.textContent, 'bad');
   } finally {
-    btn.disabled = false;
+    setBtnBusy(btn, false);
   }
 });
 
 $('#logout').addEventListener('click', async () => {
-  try { await api('POST', '/api/admin/logout', {}, { noAuth: true }); } catch {}
+  try { await api('POST', '/admin/logout', {}, { noAuth: true }); } catch {}
   signedOut();
+  toast('Signed out.', 'info');
 });
 
 document.addEventListener('keydown', e => {
@@ -1050,7 +1171,7 @@ bindInventory();
   if (!tok) { showLogin(); return; }
   S.token = tok;
   try {
-    const r = await api('GET', '/api/admin/me');
+    const r = await api('GET', '/admin/me');
     S.admin = r.admin;
     await enterApp();
   } catch {

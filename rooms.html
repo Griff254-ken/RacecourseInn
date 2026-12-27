@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-api-base="/api">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Rooms at Racecourse Inn Hotel, Eldoret. Free Wi-Fi, continental breakfast, a 24-hour front desk and free parking.">
   <meta name="theme-color" content="#12100e">
+  <!-- Backend base URL. Leave empty for same-origin. Or set to https://race-back-zmx5.onrender.com/api for cross-origin. -->
+  <meta name="api-base" content="">
   <title>Rooms | Racecourse Inn Hotel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,7 +51,7 @@
     .reveal.is-in { opacity: 1; transform: none; }
     @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
 
-    /* Header (matches the home page) */
+    /* Header */
     #top-bar { position: sticky; top: 0; z-index: 40; background: rgba(18, 16, 14, 0.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line-soft); }
     .nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: var(--nav-h); position: relative; }
     .logo { font-family: var(--serif); font-size: 1.6rem; line-height: 1; color: var(--ivory); text-decoration: none; }
@@ -80,7 +82,7 @@
     .rooms-hero h1 em { font-style: italic; color: var(--gold-soft); }
     .rooms-hero .lead { max-width: 56ch; margin: 0 auto; color: var(--muted); font-size: clamp(0.98rem, 1.1vw, 1.06rem); }
 
-    /* Room entries: photograph beside text, alternating sides */
+    /* Room entries */
     .room { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line-soft); }
     .room:nth-child(even) .room-visual { order: 2; }
     .room:nth-child(even) .room-body { order: 1; }
@@ -103,8 +105,25 @@
     .room-rate { margin: 0 0 28px; color: var(--ivory); font-family: var(--serif); font-size: 1.5rem; }
     .room-rate small { font-family: var(--sans); font-size: 0.74rem; letter-spacing: 0.08em; color: var(--muted); }
     .room-body .btn { align-self: flex-start; min-width: 220px; }
-    .rooms-status { padding: clamp(60px, 8vw, 100px) 0; text-align: center; color: var(--muted); }
-    .rooms-status a { color: var(--gold-soft); border-bottom: 1px solid var(--gold); }
+
+    /* Status panel */
+    .rooms-status {
+      padding: clamp(60px, 8vw, 100px) 0;
+      text-align: center;
+      color: var(--muted);
+    }
+    .rooms-status .spinner {
+      width: 34px; height: 34px; margin: 0 auto 18px;
+      border: 2px solid var(--line); border-top-color: var(--gold); border-radius: 50%;
+      animation: spin .9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .rooms-status .spinner { animation: none; } }
+    .rooms-status .actions {
+      margin-top: 18px;
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    }
+    .rooms-status a.btn { min-height: 44px; padding: 0 22px; font-size: 0.68rem; }
 
     /* Included and conference bands */
     .band { padding: clamp(80px, 10vw, 130px) 0; border-bottom: 1px solid var(--line-soft); }
@@ -195,9 +214,12 @@
       </div>
     </section>
 
-    <!-- Room types are loaded from the backend (GET /booking/rooms) -->
-    <section aria-label="Room types">
-      <p class="rooms-status" id="rooms-status" role="status" aria-live="polite">Loading our rooms&hellip;</p>
+    <!-- Room types are loaded from the backend (GET /booking/rooms). -->
+    <section aria-label="Room types" aria-live="polite">
+      <div class="rooms-status" id="rooms-status" role="status">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Loading our rooms&hellip;</p>
+      </div>
       <div id="rooms-list"></div>
     </section>
 
@@ -276,138 +298,223 @@
   </a>
 
   <script>
-    (function () {
-      'use strict';
-      const $ = id => document.getElementById(id);
-      const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      const base = (document.documentElement.dataset.apiBase || '/api').replace(/\/$/, '');
+  (function () {
+    'use strict';
 
-      /* Mobile menu */
-      (function initMenu() {
-        const btn = document.querySelector('.menu-btn');
-        const links = $('nav-links');
-        if (!btn || !links) return;
-        const setOpen = open => {
-          links.classList.toggle('is-open', open);
-          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-          btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-        };
-        btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
-        links.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
-        document.addEventListener('keydown', e => {
-          if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { setOpen(false); btn.focus(); }
-        });
-      })();
+    /* ========================================================================
+       CONNECTION
+       ------------------------------------------------------------------------
+       The backend base URL lives in <meta name="api-base">.
+       - Empty → same origin. Requests go to /api/booking/...
+       - Full URL → cross-origin. Requests go to <base>/booking/...
+       When cross-origin, add the site's origin to ALLOWED_ORIGINS on the
+       backend, or the browser will block responses with a CORS error.
+       ====================================================================== */
+    const API_BASE = (document.querySelector('meta[name="api-base"]')?.content || '').replace(/\/$/, '');
+    const API_ROOT = API_BASE || '/api';   // same-origin path when base is empty
 
-      const money = (n, cur) => {
-        try { return new Intl.NumberFormat('en-GB', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(n); }
-        catch { return String(n); }
+    const $ = id => document.getElementById(id);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
+    /* Mobile menu */
+    (function initMenu() {
+      const btn = document.querySelector('.menu-btn');
+      const links = $('nav-links');
+      if (!btn || !links) return;
+      const setOpen = open => {
+        links.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       };
-      const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
-
-      async function getJSON(path) {
-        const res = await fetch(base + path, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      }
-
-      function roomHTML(r, cur) {
-        const amenities = (r.amenities || []).length
-          ? `<ul class="amenities">${r.amenities.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : '';
-        const rate = (r.rate != null && cur)
-          ? `<p class="room-rate">${esc(money(r.rate, cur))} <small>per night</small></p>` : '';
-        const children = r.maxChildren ? plural(r.maxChildren, 'child', 'children') : 'Not offered';
-        return `
-        <article class="room reveal">
-          <div class="room-visual">
-            <div class="room-fallback" aria-hidden="true"><span>${esc(r.name)}</span></div>
-            <img src="images/room-${esc(r.id)}.jpg" alt="${esc(r.name)} at Racecourse Inn Hotel" loading="lazy" decoding="async" onerror="this.remove()">
-          </div>
-          <div class="room-body">
-            <span class="eyebrow">${esc(r.name)}</span>
-            <h2>${esc(r.name)}</h2>
-            <p>${esc(r.description)}</p>
-            ${amenities}
-            <dl class="room-facts">
-              <div><dt>Adults</dt><dd>Up to ${esc(r.maxAdults)}</dd></div>
-              <div><dt>Children</dt><dd>${esc(children)}</dd></div>
-            </dl>
-            ${rate}
-            <a class="btn btn-gold" href="booking.html?room=${encodeURIComponent(r.id)}">Reserve this room</a>
-          </div>
-        </article>`;
-      }
-
-      let phone = '+254 721 865 906';
-      let lastSync = '';
-
-      function renderHotel(h) {
-        if (h.phone) {
-          phone = h.phone;
-          document.querySelectorAll('a[href^="tel:"]').forEach(a => {
-            a.href = 'tel:' + String(phone).replace(/\s+/g, '');
-            a.textContent = phone;
-          });
-        }
-        const address = document.querySelector('footer a[href^="tel:"]');
-        if (h.address && address) address.closest('li').previousElementSibling.textContent = h.address;
-        const policy = document.querySelector('.policy p');
-        if (h.checkInFrom && h.checkOutBy && policy) {
-          policy.firstChild.textContent = `Check-in is from ${h.checkInFrom} and check-out is by ${h.checkOutBy}. You can read the cancellation policy before you pay on our `;
-        }
-        const grid = document.querySelector('#included .item-grid');
-        if (grid && h.included && h.included.length) {
-          const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-          grid.innerHTML = h.included.map((item, i) =>
-            `<div class="item"><span class="num">${roman[i] || i + 1}.</span><h3>${esc(item)}</h3></div>`).join('');
-        }
-      }
-
-      async function load() {
-        const status = $('rooms-status');
-        const list = $('rooms-list');
-        try {
-          const [all, cfg] = await Promise.all([
-            getJSON('/booking/rooms'),
-            getJSON('/booking/config').catch(() => null)
-          ]);
-          const hotel = (cfg && cfg.hotel) || {};
-          const rooms = (Array.isArray(all) ? all : []).filter(r => r.active !== false)
-            .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
-          const sig = JSON.stringify([rooms, hotel]);
-          if (sig === lastSync) return;
-          renderHotel(hotel);
-          list.innerHTML = rooms.map(r => roomHTML(r, hotel.currency || null)).join('');
-          status.hidden = rooms.length > 0;
-          if (!rooms.length) status.textContent = `Room details are not available online at the moment. Please call the reservations team on ${phone}.`;
-          lastSync = sig;
-          observeReveal();
-        } catch (_) {
-          if (lastSync) return;   // keep what is already on screen
-          status.textContent = `We could not load our rooms right now. Please try again, or call us on ${phone}.`;
-        }
-      }
-
-      function observeReveal() {
-        const els = document.querySelectorAll('.reveal');
-        if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          els.forEach(el => el.classList.add('is-in'));
-          return;
-        }
-        const io = new IntersectionObserver(entries => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
-          }
-        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-        els.forEach(el => io.observe(el));
-      }
-
-      $('year').textContent = new Date().getFullYear();
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
-      setInterval(() => { if (!document.hidden) load(); }, 60000);
-      load();
-      observeReveal();
+      btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+      links.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { setOpen(false); btn.focus(); }
+      });
     })();
+
+    const money = (n, cur) => {
+      try { return new Intl.NumberFormat('en-GB', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(n); }
+      catch { return String(n); }
+    };
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
+
+    /* ------------------------------ API client ------------------------------ */
+    class FetchError extends Error {
+      constructor(kind, message) { super(message); this.kind = kind; }
+      // kind: 'network' | 'http' | 'parse'
+    }
+
+    async function getJSON(path) {
+      const url = API_ROOT + path;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 15000);
+      let res;
+      try {
+        res = await fetch(url, {
+          headers: { Accept: 'application/json' },
+          // Same-origin uses cookies for CSRF; cross-origin is public GETs, so omit.
+          credentials: API_BASE ? 'omit' : 'same-origin',
+          signal: ctrl.signal
+        });
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw new FetchError('network', 'The server took too long to respond.');
+        if (!navigator.onLine) throw new FetchError('network', 'You appear to be offline.');
+        throw new FetchError('network', 'We could not reach the booking server.');
+      } finally {
+        clearTimeout(timer);
+      }
+      if (!res.ok) throw new FetchError('http', `Server returned HTTP ${res.status}`);
+      try { return await res.json(); }
+      catch { throw new FetchError('parse', 'The server sent an unexpected response.'); }
+    }
+
+    /* ------------------------------ Rendering ------------------------------ */
+    function roomHTML(r, cur) {
+      const amenities = (r.amenities || []).length
+        ? `<ul class="amenities">${r.amenities.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : '';
+      const rate = (r.rate != null && cur)
+        ? `<p class="room-rate">${esc(money(r.rate, cur))} <small>per night</small></p>` : '';
+      const children = r.maxChildren ? plural(r.maxChildren, 'child', 'children') : 'Not offered';
+      return `
+      <article class="room reveal">
+        <div class="room-visual">
+          <div class="room-fallback" aria-hidden="true"><span>${esc(r.name)}</span></div>
+          <img src="images/room-${esc(r.id)}.jpg" alt="${esc(r.name)} at Racecourse Inn Hotel" loading="lazy" decoding="async" onerror="this.remove()">
+        </div>
+        <div class="room-body">
+          <span class="eyebrow">${esc(r.name)}</span>
+          <h2>${esc(r.name)}</h2>
+          <p>${esc(r.description || '')}</p>
+          ${amenities}
+          <dl class="room-facts">
+            <div><dt>Adults</dt><dd>Up to ${esc(r.maxAdults)}</dd></div>
+            <div><dt>Children</dt><dd>${esc(children)}</dd></div>
+          </dl>
+          ${rate}
+          <a class="btn btn-gold" href="booking.html?room=${encodeURIComponent(r.id)}">Reserve this room</a>
+        </div>
+      </article>`;
+    }
+
+    let phone = '+254 721 865 906';
+    let lastSync = '';
+
+    function renderHotel(h) {
+      if (h.phone) {
+        phone = h.phone;
+        document.querySelectorAll('a[href^="tel:"]').forEach(a => {
+          a.href = 'tel:' + String(phone).replace(/\s+/g, '');
+          a.textContent = phone;
+        });
+      }
+      const address = document.querySelector('footer a[href^="tel:"]');
+      if (h.address && address) address.closest('li').previousElementSibling.textContent = h.address;
+      const policy = document.querySelector('.policy p');
+      if (h.checkInFrom && h.checkOutBy && policy) {
+        policy.firstChild.textContent = `Check-in is from ${h.checkInFrom} and check-out is by ${h.checkOutBy}. You can read the cancellation policy before you pay on our `;
+      }
+      const grid = document.querySelector('#included .item-grid');
+      if (grid && h.included && h.included.length) {
+        const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+        grid.innerHTML = h.included.map((item, i) =>
+          `<div class="item"><span class="num">${roman[i] || i + 1}.</span><h3>${esc(item)}</h3></div>`).join('');
+      }
+    }
+
+    function setStatus({ title, body, actions }) {
+      const status = $('rooms-status');
+      const parts = [];
+      if (title) parts.push(`<p><strong style="color:var(--ivory);font-family:var(--serif);font-size:1.4rem;font-weight:400;">${esc(title)}</strong></p>`);
+      if (body) parts.push(`<p>${body}</p>`);
+      if (actions) parts.push(`<div class="actions">${actions}</div>`);
+      status.innerHTML = parts.join('');
+      status.hidden = false;
+    }
+
+    function showLoading() {
+      const status = $('rooms-status');
+      status.innerHTML = '<div class="spinner" aria-hidden="true"></div><p>Loading our rooms&hellip;</p>';
+      status.hidden = false;
+    }
+
+    function showEmpty() {
+      setStatus({
+        title: 'Rooms coming soon',
+        body: `Room details are not available online yet. Please call the reservations team on <a href="tel:+254721865906">${esc(phone)}</a>.`,
+        actions: `<a class="btn btn-gold" href="booking.html">Reserve anyway</a>`
+      });
+    }
+
+    function showError(e) {
+      const isNetwork = e instanceof FetchError && e.kind === 'network';
+      setStatus({
+        title: 'We couldn\u2019t load our rooms',
+        body: isNetwork
+          ? 'Please check your connection and try again.'
+          : 'Something went wrong while fetching the latest room details.',
+        actions: `
+          <button class="btn btn-gold" type="button" id="rooms-retry">Try again</button>
+          <a class="btn btn-outline" href="tel:+254721865906">Call ${esc(phone)}</a>`
+      });
+      const retry = $('rooms-retry');
+      if (retry) retry.addEventListener('click', () => load(), { once: true });
+    }
+
+    /* ------------------------------ Load ------------------------------ */
+    async function load() {
+      const list = $('rooms-list');
+      if (!lastSync) showLoading();
+      try {
+        const [all, cfg] = await Promise.all([
+          getJSON('/booking/rooms'),
+          getJSON('/booking/config').catch(() => null)
+        ]);
+        const hotel = (cfg && cfg.hotel) || {};
+        const rooms = (Array.isArray(all) ? all : [])
+          .filter(r => r.active !== false)
+          .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+        const sig = JSON.stringify([rooms, hotel]);
+        if (sig === lastSync) return;
+        renderHotel(hotel);
+        list.innerHTML = rooms.map(r => roomHTML(r, hotel.currency || null)).join('');
+        if (rooms.length) {
+          $('rooms-status').hidden = true;
+        } else {
+          showEmpty();
+        }
+        lastSync = sig;
+        observeReveal();
+      } catch (e) {
+        if (lastSync) return;          // keep what's on screen, try again later
+        console.error(e);
+        showError(e);
+      }
+    }
+
+    function observeReveal() {
+      const els = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        els.forEach(el => el.classList.add('is-in'));
+        return;
+      }
+      const io = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+        }
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+      els.forEach(el => io.observe(el));
+    }
+
+    /* ------------------------------ Boot ------------------------------ */
+    $('year').textContent = new Date().getFullYear();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+    setInterval(() => { if (!document.hidden) load(); }, 60000);
+    load();
+    observeReveal();
+  })();
   </script>
 </body>
 </html>

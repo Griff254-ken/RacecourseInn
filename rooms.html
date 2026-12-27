@@ -338,24 +338,53 @@
         </article>`;
       }
 
+      let phone = '+254 721 865 906';
+      let lastSync = '';
+
+      function renderHotel(h) {
+        if (h.phone) {
+          phone = h.phone;
+          document.querySelectorAll('a[href^="tel:"]').forEach(a => {
+            a.href = 'tel:' + String(phone).replace(/\s+/g, '');
+            a.textContent = phone;
+          });
+        }
+        const address = document.querySelector('footer a[href^="tel:"]');
+        if (h.address && address) address.closest('li').previousElementSibling.textContent = h.address;
+        const policy = document.querySelector('.policy p');
+        if (h.checkInFrom && h.checkOutBy && policy) {
+          policy.firstChild.textContent = `Check-in is from ${h.checkInFrom} and check-out is by ${h.checkOutBy}. You can read the cancellation policy before you pay on our `;
+        }
+        const grid = document.querySelector('#included .item-grid');
+        if (grid && h.included && h.included.length) {
+          const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+          grid.innerHTML = h.included.map((item, i) =>
+            `<div class="item"><span class="num">${roman[i] || i + 1}.</span><h3>${esc(item)}</h3></div>`).join('');
+        }
+      }
+
       async function load() {
         const status = $('rooms-status');
         const list = $('rooms-list');
         try {
-          const [rooms, cfg] = await Promise.all([
+          const [all, cfg] = await Promise.all([
             getJSON('/booking/rooms'),
             getJSON('/booking/config').catch(() => null)
           ]);
-          if (!Array.isArray(rooms) || !rooms.length) {
-            status.textContent = 'Room details are not available online at the moment. Please call the reservations team on +254 721 865 906.';
-            return;
-          }
-          const cur = cfg && cfg.hotel && cfg.hotel.currency ? cfg.hotel.currency : null;
-          list.innerHTML = rooms.map(r => roomHTML(r, cur)).join('');
-          status.hidden = true;
+          const hotel = (cfg && cfg.hotel) || {};
+          const rooms = (Array.isArray(all) ? all : []).filter(r => r.active !== false)
+            .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+          const sig = JSON.stringify([rooms, hotel]);
+          if (sig === lastSync) return;
+          renderHotel(hotel);
+          list.innerHTML = rooms.map(r => roomHTML(r, hotel.currency || null)).join('');
+          status.hidden = rooms.length > 0;
+          if (!rooms.length) status.textContent = `Room details are not available online at the moment. Please call the reservations team on ${phone}.`;
+          lastSync = sig;
           observeReveal();
         } catch (_) {
-          status.textContent = 'We could not load our rooms right now. Please try again, or call us on +254 721 865 906.';
+          if (lastSync) return;   // keep what is already on screen
+          status.textContent = `We could not load our rooms right now. Please try again, or call us on ${phone}.`;
         }
       }
 
@@ -374,6 +403,8 @@
       }
 
       $('year').textContent = new Date().getFullYear();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+      setInterval(() => { if (!document.hidden) load(); }, 60000);
       load();
       observeReveal();
     })();

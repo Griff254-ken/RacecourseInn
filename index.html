@@ -12,31 +12,40 @@
   <link rel="stylesheet" href="styles.css">
   <style>
     /* ------------------------------------------------------------------
-       Image slots. Replace the placeholder div inside each .img-slot with
-       <img src="images/…" alt="…" loading="lazy" decoding="async">.
-       The frame, ratio and caption styling stay the same.
+       Image slots: only 4 on this page.
+       Replace each .img-slot-placeholder with:
+       <img src="images/…" alt="…" loading="…" decoding="async">
        ------------------------------------------------------------------ */
     .img-slot { position: relative; margin: 0; overflow: hidden; background: var(--ink-2, #1c1916); border: 1px solid var(--line, rgba(201,164,100,.25)); }
     .img-slot > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-    .img-slot-placeholder { display: grid; place-items: center; gap: 8px; width: 100%; height: 100%; min-height: 180px; padding: 24px; text-align: center; color: var(--muted, #9a9387); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; background:
-      repeating-linear-gradient(135deg, rgba(201,164,100,.06) 0 10px, transparent 10px 20px); }
-    .img-slot-placeholder svg { width: 28px; height: 28px; opacity: 0.6; }
+    .img-slot-placeholder { display: grid; place-items: center; gap: 8px; width: 100%; height: 100%; min-height: 140px; padding: 20px; text-align: center; color: var(--muted, #9a9387); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; background: repeating-linear-gradient(135deg, rgba(201,164,100,.06) 0 10px, transparent 10px 20px); }
+    .img-slot-placeholder svg { width: 24px; height: 24px; opacity: 0.6; }
     .img-slot-placeholder strong { display: block; color: var(--gold-soft, #d9bd8a); font-weight: 500; letter-spacing: 0.18em; }
-    .img-slot-placeholder small { display: block; color: var(--muted, #9a9387); letter-spacing: 0.04em; text-transform: none; font-size: 0.78rem; }
-    .ratio-16x9 { aspect-ratio: 16 / 9; }
-    .ratio-21x9 { aspect-ratio: 21 / 9; }
-    .ratio-4x3  { aspect-ratio: 4 / 3; }
-    .ratio-3x2  { aspect-ratio: 3 / 2; }
+    .img-slot-placeholder small { display: block; color: var(--muted, #9a9387); letter-spacing: 0.04em; text-transform: none; font-size: 0.72rem; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-    /* Hero background slot: sits behind the hero copy. */
-    .hero { position: relative; isolation: isolate; }
-    .hero-bg { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
-    .hero-bg img, .hero-bg .img-slot-placeholder { width: 100%; height: 100%; object-fit: cover; min-height: 0; border: 0; }
-    .hero-bg::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(18,16,14,.55), rgba(18,16,14,.75)); }
-    .hero-bg .img-slot-placeholder { background: repeating-linear-gradient(135deg, rgba(201,164,100,.08) 0 12px, transparent 12px 24px); }
+    /* ------------------------------------------------------------------
+       Hero composition: one large image (left) + two stacked (right).
+       Collapses to full-width + two-up strip on mobile.
+       ------------------------------------------------------------------ */
+    .hero { position: relative; padding: clamp(70px, 10vw, 120px) 0 clamp(40px, 6vw, 70px); }
+    .hero-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; align-items: stretch; }
+    .hero-main { position: relative; min-height: clamp(340px, 52vw, 620px); }
+    .hero-main .img-slot { height: 100%; }
+    .hero-side { display: grid; grid-template-rows: 1fr 1fr; gap: 14px; }
+    .hero-side .img-slot { height: 100%; min-height: 0; }
+    .hero-copy { position: absolute; left: 0; right: 0; bottom: 0; padding: clamp(22px, 3vw, 38px); background: linear-gradient(180deg, transparent, rgba(18,16,14,.82)); }
+    .hero-copy .eyebrow { margin-bottom: 10px; }
+    .hero-copy h1 { font-family: var(--serif, "Cormorant Garamond", serif); font-weight: 400; font-size: clamp(2.6rem, 5.4vw, 4.4rem); line-height: 1.02; margin-bottom: 14px; }
+    .hero-copy p { max-width: 46ch; color: var(--ivory, #f3ede2); opacity: .92; font-size: clamp(0.95rem, 1.2vw, 1.08rem); margin-bottom: 22px; }
+    .hero-copy .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
 
-    /* Quick-booking bar */
+    /* Facts strip */
+    .facts-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .fact b { display: block; font-family: var(--serif, "Cormorant Garamond", serif); font-weight: 500; font-size: clamp(1.8rem, 3vw, 2.4rem); color: var(--gold-soft, #d9bd8a); }
+    .fact span { display: block; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted, #9a9387); margin-top: 4px; }
+
+    /* Quick booking bar */
     .booking-bar { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap: 14px; align-items: end; }
     .booking-bar .field { display: grid; gap: 6px; min-width: 0; }
     .booking-bar label { font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold, #c9a464); }
@@ -47,24 +56,34 @@
     @media (max-width: 900px) { .booking-bar { grid-template-columns: 1fr 1fr; } .booking-bar .btn { grid-column: 1 / -1; } }
     @media (max-width: 520px) { .booking-bar { grid-template-columns: 1fr; } }
 
-    /* Teaser cards (Rooms / Dining / Location) */
-    .teaser-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-    .teaser { display: grid; gap: 14px; }
-    .teaser h3 { font-family: var(--serif, "Cormorant Garamond", serif); font-weight: 500; font-size: 1.6rem; }
-    .teaser p { color: var(--muted, #9a9387); font-size: 0.95rem; }
-    .teaser a { color: var(--gold-soft, #d9bd8a); border-bottom: 1px solid var(--gold, #c9a464); justify-self: start; font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; padding-bottom: 2px; }
-    .teaser a:hover { color: var(--ivory, #f3ede2); }
-    @media (max-width: 900px) { .teaser-grid { grid-template-columns: 1fr; } }
-
-    /* Amenity cards with image slot */
-    .amenity-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
-    .amenity .img-slot { margin-bottom: 16px; }
+    /* Amenities: text-only, no photos */
+    .amenity-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+    .amenity .num { display: block; font-family: var(--serif, "Cormorant Garamond", serif); font-size: 0.9rem; color: var(--gold, #c9a464); letter-spacing: 0.1em; margin-bottom: 10px; }
+    .amenity h3 { font-family: var(--serif, "Cormorant Garamond", serif); font-weight: 500; font-size: 1.5rem; margin-bottom: 8px; }
+    .amenity p { color: var(--muted, #9a9387); font-size: 0.92rem; line-height: 1.55; }
     @media (max-width: 1024px) { .amenity-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 560px) { .amenity-grid { grid-template-columns: 1fr; } }
 
-    /* About: two-photo column */
-    .about-media { display: grid; gap: 16px; }
-    @media (min-width: 900px) { .about-media { grid-template-columns: 1.2fr 0.8fr; align-items: start; } }
+    /* One accent image: full-width, shallow */
+    .accent-img { width: 100%; aspect-ratio: 21 / 7; }
+
+    /* Text-only teaser links */
+    .teaser-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .teaser-link { display: grid; gap: 8px; padding-top: 18px; border-top: 1px solid var(--line, rgba(201,164,100,.25)); }
+    .teaser-link h3 { font-family: var(--serif, "Cormorant Garamond", serif); font-weight: 500; font-size: 1.5rem; }
+    .teaser-link p { color: var(--muted, #9a9387); font-size: 0.92rem; }
+    .teaser-link a { color: var(--gold-soft, #d9bd8a); border-bottom: 1px solid var(--gold, #c9a464); justify-self: start; font-size: 0.74rem; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; padding-bottom: 2px; margin-top: 4px; }
+    .teaser-link a:hover { color: var(--ivory, #f3ede2); }
+    @media (max-width: 900px) { .teaser-links { grid-template-columns: 1fr; } }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-main { min-height: 320px; }
+      .hero-side { grid-template-rows: none; grid-template-columns: 1fr 1fr; }
+      .hero-copy { position: static; background: none; padding: 26px 0 0; }
+      .hero-copy p { color: var(--muted, #9a9387); }
+      .facts-grid { grid-template-columns: repeat(2, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -85,37 +104,62 @@
   </header>
 
   <main id="main">
+
+    <!-- ============================================================
+         HERO: three images, one dominant.
+         IMAGE 1 of 4 — main (left, large): exterior at dusk or best room.
+         IMAGE 2 of 4 — side top: lobby or lounge.
+         IMAGE 3 of 4 — side bottom: breakfast or room detail.
+         ============================================================ -->
     <section class="hero" id="home">
-      <!-- ============================================================
-           IMAGE 1 of 10 — HERO BACKGROUND
-           Subject:  exterior at dusk, or the best room shot.
-           Ratio:    21:9 (crops well to 16:9 on mobile).
-           File:     images/hero-exterior.jpg  (~1600–2000px wide)
-           ============================================================ -->
-      <div class="hero-bg" aria-hidden="true">
-        <!-- IMAGE: hero background — replace this placeholder div with:
-             <img src="images/hero-exterior.jpg" alt="" loading="eager" decoding="async" fetchpriority="high">
-        -->
-        <div class="img-slot-placeholder">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
-          <strong>Hero image</strong>
-          <small>Exterior at dusk · 21:9 · images/hero-exterior.jpg</small>
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-main">
+            <figure class="img-slot">
+              <!-- IMAGE 1: hero main — replace placeholder with:
+                   <img src="images/hero-main.jpg" alt="Racecourse Inn Hotel exterior at dusk" loading="eager" decoding="async" fetchpriority="high">
+              -->
+              <div class="img-slot-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
+                <strong>Hero main</strong>
+                <small>Exterior at dusk · images/hero-main.jpg</small>
+              </div>
+            </figure>
+            <div class="hero-copy">
+              <span class="eyebrow">Kisumu Road &middot; Eldoret, Kenya</span>
+              <h1>Rest well, <em>wake</em> well</h1>
+              <p>Eighty-three rooms, a complimentary breakfast every morning, a restaurant and bar downstairs, and free parking at the door.</p>
+              <div class="btn-row">
+                <a href="booking.html" class="btn btn-gold">Book a reservation</a>
+                <a href="rooms.html" class="btn btn-outline">Explore rooms</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-side">
+            <figure class="img-slot">
+              <!-- IMAGE 2: hero side top — replace with:
+                   <img src="images/hero-lobby.jpg" alt="The lobby at Racecourse Inn Hotel" loading="eager" decoding="async">
+              -->
+              <div class="img-slot-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
+                <strong>Lobby</strong>
+                <small>images/hero-lobby.jpg</small>
+              </div>
+            </figure>
+            <figure class="img-slot">
+              <!-- IMAGE 3: hero side bottom — replace with:
+                   <img src="images/hero-breakfast.jpg" alt="Breakfast at Racecourse Inn Hotel" loading="eager" decoding="async">
+              -->
+              <div class="img-slot-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
+                <strong>Breakfast</strong>
+                <small>images/hero-breakfast.jpg</small>
+              </div>
+            </figure>
+          </div>
         </div>
       </div>
-      <svg class="hero-track" viewBox="0 0 1000 500" aria-hidden="true" focusable="false">
-        <path d="M120 250 C120 120, 880 120, 880 250 C880 380, 120 380, 120 250 Z"/>
-        <path d="M200 250 C200 170, 800 170, 800 250 C800 330, 200 330, 200 250 Z"/>
-      </svg>
-      <div class="hero-inner container reveal">
-        <span class="eyebrow center">Kisumu Road &middot; Eldoret, Kenya</span>
-        <h1>Rest well, <em>wake</em> well</h1>
-        <p>Eighty-three rooms on Kisumu Road, a complimentary breakfast every morning, a restaurant and bar downstairs, and free parking at the door &mdash; minutes from the sports club, the hospital and the shops.</p>
-        <div class="btn-row">
-          <a href="booking.html" class="btn btn-gold">Book a reservation</a>
-          <a href="rooms.html" class="btn btn-outline">Explore rooms</a>
-        </div>
-      </div>
-      <div class="scroll-cue" aria-hidden="true">Scroll</div>
     </section>
 
     <div class="facts" aria-label="Hotel at a glance">
@@ -148,7 +192,6 @@
         </div>
         <div class="field">
           <label for="qb-room">Room</label>
-          <!-- Populated from ROOM_OPTIONS below. Replace with GET /api/booking/rooms when live. -->
           <select id="qb-room" name="room">
             <option value="">Any room</option>
           </select>
@@ -165,45 +208,8 @@
           <span class="eyebrow">The hotel</span>
           <h2>A simple, well-run stay on Kisumu Road</h2>
           <p>Racecourse Inn is a three-star bed and breakfast in Eldoret. Guests come for business, family visits and short breaks, and we keep the stay easy from arrival to departure &mdash; a real breakfast, a reliable desk, and a room that is ready when you are.</p>
-          <p>Work from your room on free Wi-Fi, book the meeting room or conference centre, and lean on the 24-hour front desk, laundry and room service. Everything below is included, with no extra charge for these.</p>
+          <p>Work from your room on free Wi-Fi, book the meeting room or conference centre, and lean on the 24-hour front desk, laundry and room service.</p>
           <a href="contact.html" class="link-arrow">Get in touch</a>
-        </div>
-        <div class="about-media reveal">
-          <!-- ============================================================
-               IMAGE 2 of 10 — ABOUT, MAIN
-               Subject:  lobby, lounge or garden.
-               Ratio:    4:3.
-               File:     images/about-lobby.jpg
-               ============================================================ -->
-          <figure class="img-slot ratio-4x3">
-            <!-- IMAGE: about main — replace this placeholder with:
-                 <img src="images/about-lobby.jpg" alt="The lobby at Racecourse Inn Hotel, Eldoret" loading="lazy" decoding="async">
-            -->
-            <div class="img-slot-placeholder">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
-              <strong>About — main</strong>
-              <small>Lobby / lounge · 4:3 · images/about-lobby.jpg</small>
-            </div>
-            <figcaption class="sr-only">The lobby at Racecourse Inn Hotel.</figcaption>
-          </figure>
-
-          <!-- ============================================================
-               IMAGE 3 of 10 — ABOUT, SECONDARY
-               Subject:  a guest room detail (bed, desk, window).
-               Ratio:    4:3.
-               File:     images/about-room.jpg
-               ============================================================ -->
-          <figure class="img-slot ratio-4x3">
-            <!-- IMAGE: about secondary — replace this placeholder with:
-                 <img src="images/about-room.jpg" alt="A guest room at Racecourse Inn Hotel" loading="lazy" decoding="async">
-            -->
-            <div class="img-slot-placeholder">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
-              <strong>About — secondary</strong>
-              <small>Room detail · 4:3 · images/about-room.jpg</small>
-            </div>
-            <figcaption class="sr-only">A guest room at Racecourse Inn Hotel.</figcaption>
-          </figure>
         </div>
       </div>
     </section>
@@ -213,177 +219,72 @@
         <div class="section-head reveal">
           <span class="eyebrow center">Included</span>
           <h2>Thoughtfully provided</h2>
-          <p class="lead">Everything below is offered at the hotel, so you can plan your stay without extra charges for these.</p>
+          <p class="lead">Everything below is offered at the hotel, with no extra charge for these.</p>
         </div>
         <div class="amenity-grid reveal">
-
           <div class="amenity">
-            <!-- ============================================================
-                 IMAGE 4 of 10 — BREAKFAST
-                 Subject:  breakfast spread or dining area.
-                 Ratio:    3:2.
-                 File:     images/amenity-breakfast.jpg
-                 ============================================================ -->
-            <figure class="img-slot ratio-3x2">
-              <!-- IMAGE: breakfast — replace with:
-                   <img src="images/amenity-breakfast.jpg" alt="Continental breakfast served at Racecourse Inn Hotel" loading="lazy" decoding="async">
-              -->
-              <div class="img-slot-placeholder">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
-                <strong>Breakfast</strong>
-                <small>3:2 · images/amenity-breakfast.jpg</small>
-              </div>
-            </figure>
             <span class="num">I.</span>
             <h3>Breakfast</h3>
             <p>A complimentary continental breakfast, served daily from 7:00 AM to 10:00 AM.</p>
           </div>
-
           <div class="amenity">
-            <!-- ============================================================
-                 IMAGE 5 of 10 — WI-FI
-                 Subject:  guest working in a room or the lobby.
-                 Ratio:    3:2.
-                 File:     images/amenity-wifi.jpg
-                 ============================================================ -->
-            <figure class="img-slot ratio-3x2">
-              <!-- IMAGE: Wi-Fi — replace with:
-                   <img src="images/amenity-wifi.jpg" alt="A guest working on a laptop in a room at Racecourse Inn Hotel" loading="lazy" decoding="async">
-              -->
-              <div class="img-slot-placeholder">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
-                <strong>Wi-Fi</strong>
-                <small>3:2 · images/amenity-wifi.jpg</small>
-              </div>
-            </figure>
             <span class="num">II.</span>
             <h3>Wi-Fi</h3>
             <p>Free wireless internet in every room and across all public areas.</p>
           </div>
-
           <div class="amenity">
-            <!-- ============================================================
-                 IMAGE 6 of 10 — PARKING
-                 Subject:  forecourt or parking area.
-                 Ratio:    3:2.
-                 File:     images/amenity-parking.jpg
-                 ============================================================ -->
-            <figure class="img-slot ratio-3x2">
-              <!-- IMAGE: parking — replace with:
-                   <img src="images/amenity-parking.jpg" alt="Free on-site parking at Racecourse Inn Hotel" loading="lazy" decoding="async">
-              -->
-              <div class="img-slot-placeholder">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
-                <strong>Parking</strong>
-                <small>3:2 · images/amenity-parking.jpg</small>
-              </div>
-            </figure>
             <span class="num">III.</span>
             <h3>Parking</h3>
             <p>Free self-parking on site for guests who arrive by car.</p>
           </div>
-
           <div class="amenity">
-            <!-- ============================================================
-                 IMAGE 7 of 10 — SERVICE
-                 Subject:  front desk or housekeeping.
-                 Ratio:    3:2.
-                 File:     images/amenity-service.jpg
-                 ============================================================ -->
-            <figure class="img-slot ratio-3x2">
-              <!-- IMAGE: service — replace with:
-                   <img src="images/amenity-service.jpg" alt="The 24-hour front desk at Racecourse Inn Hotel" loading="lazy" decoding="async">
-              -->
-              <div class="img-slot-placeholder">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
-                <strong>Service</strong>
-                <small>3:2 · images/amenity-service.jpg</small>
-              </div>
-            </figure>
             <span class="num">IV.</span>
             <h3>Service</h3>
             <p>24-hour front desk, room service, daily housekeeping and laundry.</p>
           </div>
-
         </div>
       </div>
     </section>
+
+    <!-- ============================================================
+         IMAGE 4 of 4 — the single accent image on the page.
+         Dining room or bar, wide and shallow.
+         ============================================================ -->
+    <div class="container">
+      <figure class="img-slot accent-img">
+        <!-- IMAGE 4: accent — replace with:
+             <img src="images/dining-accent.jpg" alt="The restaurant and bar at Racecourse Inn Hotel" loading="lazy" decoding="async">
+        -->
+        <div class="img-slot-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
+          <strong>Dining accent</strong>
+          <small>Restaurant or bar · 21:7 · images/dining-accent.jpg</small>
+        </div>
+      </figure>
+    </div>
 
     <section id="teasers">
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow center">Plan your stay</span>
           <h2>Rooms, dining and location</h2>
-          <p class="lead">A quick look at what to expect before you book. Each page has the full detail.</p>
         </div>
-        <div class="teaser-grid reveal">
-
-          <article class="teaser">
-            <!-- ============================================================
-                 IMAGE 8 of 10 — ROOMS TEASER
-                 Subject:  Standard Double, made up for guests.
-                 Ratio:    4:3.
-                 File:     images/teaser-rooms.jpg
-                 ============================================================ -->
-            <figure class="img-slot ratio-4x3">
-              <!-- IMAGE: rooms teaser — replace with:
-                   <img src="images/teaser-rooms.jpg" alt="A Standard Double room at Racecourse Inn Hotel" loading="lazy" decoding="async">
-              -->
-              <div class="img-slot-placeholder">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
-                <strong>Rooms</strong>
-                <small>4:3 · images/teaser-rooms.jpg</small>
-              </div>
-            </figure>
+        <div class="teaser-links reveal">
+          <div class="teaser-link">
             <h3>Rooms</h3>
             <p>Standard Double and Twin rooms, each with a private bathroom, a work desk, free Wi-Fi and premium bedding.</p>
             <a href="rooms.html">View rooms</a>
-          </article>
-
-          <article class="teaser">
-            <!-- ============================================================
-                 IMAGE 9 of 10 — DINING TEASER
-                 Subject:  restaurant or bar.
-                 Ratio:    4:3.
-                 File:     images/teaser-dining.jpg
-                 ============================================================ -->
-            <figure class="img-slot ratio-4x3">
-              <!-- IMAGE: dining teaser — replace with:
-                   <img src="images/teaser-dining.jpg" alt="The restaurant and bar at Racecourse Inn Hotel" loading="lazy" decoding="async">
-              -->
-              <div class="img-slot-placeholder">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
-                <strong>Dining</strong>
-                <small>4:3 · images/teaser-dining.jpg</small>
-              </div>
-            </figure>
+          </div>
+          <div class="teaser-link">
             <h3>Dining</h3>
             <p>Breakfast every morning, an all-day restaurant, and a bar for a quiet drink at the end of the day.</p>
             <a href="dining.html">See dining</a>
-          </article>
-
-          <article class="teaser">
-            <!-- ============================================================
-                 IMAGE 10 of 10 — LOCATION TEASER
-                 Subject:  street view, or a map with the pin dropped.
-                 Ratio:    4:3.
-                 File:     images/teaser-location.jpg
-                 ============================================================ -->
-            <figure class="img-slot ratio-4x3">
-              <!-- IMAGE: location teaser — replace with:
-                   <img src="images/teaser-location.jpg" alt="Kisumu Road, Eldoret, near Racecourse Inn Hotel" loading="lazy" decoding="async">
-              -->
-              <div class="img-slot-placeholder">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
-                <strong>Location</strong>
-                <small>4:3 · images/teaser-location.jpg</small>
-              </div>
-            </figure>
+          </div>
+          <div class="teaser-link">
             <h3>Location</h3>
             <p>On Kisumu Road, a short drive from the sports club, the hospital and the shopping centre, with free parking on site.</p>
             <a href="location.html">Find us</a>
-          </article>
-
+          </div>
         </div>
       </div>
     </section>
@@ -428,14 +329,8 @@
   <script>
     (function () {
       'use strict';
-
       const $ = id => document.getElementById(id);
 
-      /* ------------------------------------------------------------------
-         Room options for the quick-booking bar.
-         Replace this array with a fetch to GET /api/booking/rooms when the
-         backend is live; populateRooms() is the only thing that changes.
-         ------------------------------------------------------------------ */
       const ROOM_OPTIONS = [
         { id: 'standard-double', name: 'Standard Double' },
         { id: 'twin',            name: 'Twin' }
@@ -444,7 +339,6 @@
       function populateRooms() {
         const sel = $('qb-room');
         if (!sel) return;
-        // Keep the "Any room" option and append the rooms.
         sel.querySelectorAll('option:not([value=""])').forEach(o => o.remove());
         for (const r of ROOM_OPTIONS) {
           const o = document.createElement('option');
@@ -486,7 +380,6 @@
         if (!checkOut) { err.textContent = 'Choose a check-out date.'; $('qb-out').focus(); return; }
         if (checkOut <= checkIn) { err.textContent = 'Check-out must be after check-in.'; $('qb-out').focus(); return; }
 
-        // The booking page prefills from these params (see applyUrlPrefill in booking.html).
         const q = new URLSearchParams();
         q.set('in', checkIn);
         q.set('out', checkOut);
@@ -504,7 +397,6 @@
 
         const inEl = $('qb-in'), outEl = $('qb-out');
         if (inEl) inEl.addEventListener('change', () => {
-          // Keep check-out at least one night after check-in.
           if (inEl.value && (!outEl.value || outEl.value <= inEl.value)) {
             outEl.value = addDays(inEl.value, 1);
           }

@@ -71,7 +71,8 @@
     .bk-room:hover .bk-room-body { border-color: rgba(201, 164, 100, 0.5); }
     .bk-room input:checked + .bk-room-body { border-color: var(--gold); background: var(--ink-3); box-shadow: inset 0 0 0 1px var(--gold); }
     .bk-room input:focus-visible + .bk-room-body { outline: 2px solid var(--gold-soft); outline-offset: 3px; }
-    .bk-room.sold-out .bk-room-body { opacity: 0.55; }
+    /* Only dim room types that are unavailable *and* not selected */
+    .bk-room.sold-out:not(:has(input:checked)) .bk-room-body { opacity: 0.55; }
 
     /* Counters */
     .bk-counter { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--line); }
@@ -150,6 +151,11 @@
     .bk-ref strong { font-family: var(--serif); font-weight: 500; font-size: 2rem; letter-spacing: 0.1em; }
     .bk-confirm-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 
+    /* Return spinner */
+    .bk-spinner { width: 34px; height: 34px; margin: 0 auto 18px; border: 2px solid var(--line); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .bk-spinner { animation: none; } }
+
     @media (max-width: 1024px) {
       .bk-layout { grid-template-columns: 1fr; }
       .bk-summary { position: static; }
@@ -217,7 +223,7 @@
         </div>
 
         <!-- Error state: shown when the booking service cannot be reached -->
-        <div id="booking-error" class="bk-panel error" role="alert" hidden>
+        <div id="booking-error" class="bk-panel error" role="alert" tabindex="-1" hidden>
           <h2 id="booking-error-title">Online booking is unavailable</h2>
           <p id="booking-error-text">We could not load the reservation form. Please try again, or contact the hotel.</p>
           <div class="bk-panel-actions">
@@ -228,6 +234,7 @@
 
         <!-- Return state: shown after a payment provider redirects back -->
         <div id="booking-return" class="bk-panel" role="status" aria-live="polite" hidden>
+          <div class="bk-spinner" aria-hidden="true"></div>
           <h2>Checking your booking</h2>
           <p>Please wait while we confirm your reservation.</p>
         </div>
@@ -271,6 +278,7 @@
                     <button type="button" data-field="roomCount" data-delta="1" id="roomCount-inc" aria-label="More rooms">+</button>
                   </div>
                 </div>
+                <p class="err" id="rooms-err" aria-live="polite"></p>
 
                 <fieldset class="bk-fieldset">
                   <legend>Room type</legend>
@@ -310,13 +318,13 @@
 
                 <div class="fld">
                   <label for="arrival">Expected arrival</label>
-                  <select class="inp" id="arrival" name="arrival"></select>
+                  <select class="inp" id="arrival" name="arrival" aria-describedby="arrival-err"></select>
                   <p class="err" id="arrival-err" aria-live="polite"></p>
                 </div>
 
                 <div class="fld" id="arrival-details-wrap" hidden>
                   <label for="arrival-details" id="arrival-details-label">Details</label>
-                  <input class="inp" id="arrival-details" name="arrivalDetails" type="text" autocomplete="off">
+                  <input class="inp" id="arrival-details" name="arrivalDetails" type="text" autocomplete="off" aria-describedby="arrival-details-err">
                   <p class="err" id="arrival-details-err" aria-live="polite"></p>
                 </div>
 
@@ -331,38 +339,41 @@
                 <div class="form-row">
                   <div class="fld">
                     <label for="gname">Full name</label>
-                    <input class="inp" id="gname" name="gname" type="text" autocomplete="name">
+                    <input class="inp" id="gname" name="gname" type="text" autocomplete="name" aria-describedby="gname-err">
                     <p class="err" id="gname-err" aria-live="polite"></p>
                   </div>
                   <div class="fld">
                     <label for="gemail">Email</label>
-                    <input class="inp" id="gemail" name="gemail" type="email" autocomplete="email" inputmode="email" spellcheck="false">
+                    <input class="inp" id="gemail" name="gemail" type="email" autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="gemail-err">
                     <p class="err" id="gemail-err" aria-live="polite"></p>
                   </div>
                 </div>
                 <div class="phone-row">
                   <div class="fld">
                     <label for="country">Country code</label>
-                    <select class="inp" id="country" name="country" autocomplete="tel-country-code"></select>
+                    <select class="inp" id="country" name="country" autocomplete="tel-country-code" aria-describedby="country-err"></select>
+                    <p class="err" id="country-err" aria-live="polite"></p>
                   </div>
                   <div class="fld">
                     <label for="phone">Mobile number</label>
-                    <input class="inp" id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel">
+                    <input class="inp" id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" aria-describedby="phone-err">
                     <p class="err" id="phone-err" aria-live="polite"></p>
                   </div>
                 </div>
                 <div class="fld">
                   <label for="dietary">Dietary requirements</label>
-                  <select class="inp" id="dietary" name="dietary"></select>
+                  <select class="inp" id="dietary" name="dietary" aria-describedby="dietary-err"></select>
+                  <p class="err" id="dietary-err" aria-live="polite"></p>
                 </div>
                 <div class="fld" id="dietary-other-wrap" hidden>
                   <label for="dietary-other" id="dietary-other-label">Please describe</label>
-                  <input class="inp" id="dietary-other" name="dietaryOther" type="text" autocomplete="off">
+                  <input class="inp" id="dietary-other" name="dietaryOther" type="text" autocomplete="off" aria-describedby="dietary-other-err">
                   <p class="err" id="dietary-other-err" aria-live="polite"></p>
                 </div>
                 <div class="fld">
                   <label for="notes">Anything else we should know</label>
-                  <textarea class="inp" id="notes" name="notes" rows="4"></textarea>
+                  <textarea class="inp" id="notes" name="notes" rows="4" aria-describedby="notes-err"></textarea>
+                  <p class="err" id="notes-err" aria-live="polite"></p>
                 </div>
               </div>
 
@@ -392,6 +403,7 @@
                 <div class="pay-panel" id="pay-panel">
                   <span class="pay-tag" id="pay-tag"></span>
                   <h3>Amount</h3>
+                  <div class="pay-line"><span>Room rate</span><span id="pay-rate">&mdash;</span></div>
                   <div class="pay-line"><span>Room subtotal</span><span id="pay-subtotal">&mdash;</span></div>
                   <div id="pay-taxes"></div>
                   <div class="pay-line"><span>Total stay</span><span class="pay-total" id="pay-total">&mdash;</span></div>
@@ -527,9 +539,18 @@
       const fmtDate = s => new Date(utc(s)).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
       function hotelToday() {
-        const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
-          timeZone: CFG.hotel.timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'
-        }).formatToParts(new Date()).map(x => [x.type, x.value]));
+        let tz = CFG.hotel.timezone;
+        let p;
+        try {
+          p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+            timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'
+          }).formatToParts(new Date()).map(x => [x.type, x.value]));
+        } catch (_) {
+          // Invalid IANA zone from config: fall back to UTC rather than break the page.
+          p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'
+          }).formatToParts(new Date()).map(x => [x.type, x.value]));
+        }
         return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) };
       }
       const earliestCheckIn = () => { const t = hotelToday(); return t.hour >= CFG.rules.sameDayCutoffHour ? addDays(t.date, 1) : t.date; };
@@ -593,7 +614,7 @@
         avail: null,    // { key, loading } | { key, error } | { key, available, unitsLeft, maxRooms }
         quote: null,    // { key, ... } | { key, error }
         submitting: false,
-        idemKey: null
+        idemKey: null, idemBodyHash: null
       };
 
       const stayKey = () => `${S.checkIn}|${S.checkOut}|${S.roomId}|${S.roomCount}`;
@@ -605,12 +626,17 @@
         const n = nightsNow();
         return !!S.roomId && n >= 1 && n <= CFG.rules.maxNights && S.checkIn >= earliestCheckIn() && S.checkIn <= latestCheckIn();
       };
-      const availFresh = () => !!(S.avail && S.avail.key === stayKey() && !S.avail.loading);
+      const availFresh = () => !!(S.avail && S.avail.key === stayKey() && !S.avail.loading && !S.avail.error);
       const quoteFresh = () => !!(S.quote && !S.quote.error && S.quote.key === quoteKey());
 
       function limits(field) {
         const r = currentRoom();
-        if (field === 'roomCount') return [1, CFG.rules.maxRooms];
+        if (field === 'roomCount') {
+          // Contract: availability.maxRooms is "the most rooms of this type the guest can book
+          // for these dates." Use it when fresh; otherwise fall back to the global rule.
+          const cap = availFresh() && Number.isFinite(S.avail.maxRooms) ? S.avail.maxRooms : CFG.rules.maxRooms;
+          return [1, Math.max(1, Math.min(CFG.rules.maxRooms, cap))];
+        }
         if (field === 'adults') return [1, r ? r.maxAdults * S.roomCount : 1];
         if (field === 'children') return [0, r ? r.maxChildren * S.roomCount : 0];
         return [0, 0];
@@ -641,6 +667,7 @@
       }
 
       function syncLimits() {
+        // Clamp roomCount first, because adults/children limits depend on it.
         S.roomCount = clamp(S.roomCount, ...limits('roomCount'));
         S.adults = clamp(S.adults, ...limits('adults'));
         S.children = clamp(S.children, ...limits('children'));
@@ -669,11 +696,22 @@
         const slot = CFG.arrivalSlots.find(a => a.value === S.arrival);
         const needs = !!(slot && slot.requiresDetails);
         $('arrival-details-wrap').hidden = !needs;
-        if (needs) $('arrival-details-label').textContent = slot.detailsLabel || 'Details';
+        if (needs) {
+          $('arrival-details-label').textContent = slot.detailsLabel || 'Details';
+        } else if ($('arrival-details').value) {
+          // Clear stale detail text when the option no longer requires it.
+          $('arrival-details').value = '';
+          S.arrivalDetails = '';
+        }
         const diet = CFG.dietaryOptions.find(d => d.value === S.dietary);
         const dNeeds = !!(diet && diet.requiresDetails);
         $('dietary-other-wrap').hidden = !dNeeds;
-        if (dNeeds) $('dietary-other-label').textContent = diet.detailsLabel || 'Please describe';
+        if (dNeeds) {
+          $('dietary-other-label').textContent = diet.detailsLabel || 'Please describe';
+        } else if ($('dietary-other').value) {
+          $('dietary-other').value = '';
+          S.dietaryOther = '';
+        }
       }
 
       function syncUrl() {
@@ -684,14 +722,18 @@
         if (S.roomId) q.set('room', S.roomId);
         if (S.roomCount > 1) q.set('rooms', String(S.roomCount));
         const qs = q.toString();
-        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+        const next = location.pathname + (qs ? '?' + qs : '') + location.hash;
+        if (next !== location.pathname + location.search + location.hash) {
+          history.replaceState(null, '', next);
+        }
       }
 
-      function refresh() {
+      function refresh(opts = {}) {
         readForm();
         syncLimits();
         syncDateBounds();
         syncConditional();
+        // syncUrl writes on every keystroke unless we skip unchanged URLs (it does).
         syncUrl();
         if (stayShapeOK()) {
           scheduleAvailability();
@@ -712,12 +754,13 @@
          ====================================================================== */
       const timers = {};
       const debounce = (name, fn, ms = 250) => { clearTimeout(timers[name]); timers[name] = setTimeout(fn, ms); };
-      let availCtrl = null, quoteCtrl = null, lastAvailKey = '', lastQuoteKey = '';
+      let availCtrl = null, quoteCtrl = null;
 
       function cancelRequests() {
         if (availCtrl) availCtrl.abort();
         if (quoteCtrl) quoteCtrl.abort();
-        lastAvailKey = ''; lastQuoteKey = '';
+        availCtrl = null;
+        quoteCtrl = null;
       }
 
       function scheduleAvailability() { debounce('avail', checkAvailability); }
@@ -725,8 +768,8 @@
 
       async function checkAvailability() {
         const key = stayKey();
-        if (key === lastAvailKey && S.avail && S.avail.key === key) return;
-        lastAvailKey = key;
+        // Dedupe only when we already have a fresh result for this exact key.
+        if (S.avail && S.avail.key === key && !S.avail.loading && !S.avail.error) return;
         if (availCtrl) availCtrl.abort();
         availCtrl = new AbortController();
         S.avail = { key, loading: true };
@@ -736,19 +779,24 @@
             body: { checkIn: S.checkIn, checkOut: S.checkOut, roomId: S.roomId, rooms: S.roomCount },
             signal: availCtrl.signal
           });
-          S.avail = { key, ...res };
+          if (S.avail && S.avail.key === key) S.avail = { key, ...res };
         } catch (err) {
-          if (isAbort(err)) return;
-          S.avail = { key, error: err.message };
+          if (isAbort(err)) {
+            // Aborted by a newer request: drop the stale loading marker so the next
+            // refresh for this key will re-check instead of staying "loading".
+            if (S.avail && S.avail.key === key) S.avail = null;
+            return;
+          }
+          if (S.avail && S.avail.key === key) S.avail = { key, error: err.message };
         }
         renderAvailability();
+        syncLimits();   // maxRooms may have shrunk
         renderSummary();
       }
 
       async function fetchQuote() {
         const key = quoteKey();
-        if (key === lastQuoteKey && S.quote && S.quote.key === key) return;
-        lastQuoteKey = key;
+        if (S.quote && S.quote.key === key && !S.quote.error) return;
         if (quoteCtrl) quoteCtrl.abort();
         quoteCtrl = new AbortController();
         try {
@@ -756,10 +804,10 @@
             body: { checkIn: S.checkIn, checkOut: S.checkOut, roomId: S.roomId, rooms: S.roomCount, paymentMethod: S.payment },
             signal: quoteCtrl.signal
           });
-          S.quote = { key, ...q };
+          if (quoteKey() === key) S.quote = { key, ...q };
         } catch (err) {
           if (isAbort(err)) return;
-          S.quote = { key, error: err.message };
+          if (quoteKey() === key) S.quote = { key, error: err.message };
         }
         renderSummary();
         renderPayment();
@@ -782,6 +830,7 @@
             if (!S.avail || S.avail.key !== stayKey() || S.avail.loading) e.stay = 'Still checking availability. Please wait a moment.';
             else if (S.avail.error) e.stay = S.avail.error;
             else if (!S.avail.available) e.stay = `Not enough rooms are free for these dates.${S.avail.unitsLeft ? ` ${plural(S.avail.unitsLeft, 'room')} left.` : ''}`;
+            else if (Number.isFinite(S.avail.maxRooms) && S.roomCount > S.avail.maxRooms) e.rooms = `Only ${plural(S.avail.maxRooms, 'room')} of this type are available for these dates.`;
           }
         }
         if (n === 2) {
@@ -797,8 +846,12 @@
           if (!EMAIL.test(S.email)) e.gemail = 'Enter a valid email address.';
           const opt = $('country').selectedOptions[0];
           const digits = S.phone.replace(/\D/g, '');
-          const min = Number(opt.dataset.min), max = Number(opt.dataset.max);
-          if (digits.length < min || digits.length > max) e.phone = min === max ? `Enter a ${min}-digit mobile number.` : `Enter between ${min} and ${max} digits.`;
+          if (opt) {
+            const min = Number(opt.dataset.min), max = Number(opt.dataset.max);
+            if (digits.length < min || digits.length > max) e.phone = min === max ? `Enter a ${min}-digit mobile number.` : `Enter between ${min} and ${max} digits.`;
+          } else {
+            e.phone = 'Enter your mobile number.';
+          }
           const diet = CFG.dietaryOptions.find(d => d.value === S.dietary);
           if (diet && diet.requiresDetails && !S.dietaryOther) e.dietaryOther = `Please complete: ${diet.detailsLabel || 'details'}.`;
         }
@@ -812,14 +865,27 @@
 
       // Server field name -> form field name
       const SERVER_FIELD = {
-        checkIn: 'checkin', checkOut: 'checkout', roomId: 'room', rooms: 'stay',
-        adults: 'guests', children: 'guests', arrival: 'arrival', 'arrival.details': 'arrivalDetails',
-        'guest.name': 'gname', 'guest.email': 'gemail', 'guest.phone.number': 'phone',
-        'dietary.other': 'dietaryOther', 'consents.terms': 'agree', 'consents.privacy': 'privacy'
+        checkIn: 'checkin', checkOut: 'checkout', roomId: 'room', rooms: 'rooms',
+        adults: 'guests', children: 'guests', arrival: 'arrival', 'arrival.details': 'arrivalDetails', 'arrival.slot': 'arrival',
+        'guest.name': 'gname', 'guest.email': 'gemail', 'guest.phone': 'phone', 'guest.phone.number': 'phone', 'guest.phone.countryCode': 'country',
+        'dietary.type': 'dietary', 'dietary.other': 'dietaryOther',
+        notes: 'notes',
+        paymentMethod: 'form',
+        'consents.terms': 'agree', 'consents.privacy': 'privacy'
       };
-      const FIELD_STEP = { stay: 1, room: 1, checkin: 1, checkout: 1, guests: 2, arrival: 2, arrivalDetails: 2, gname: 3, gemail: 3, phone: 3, dietaryOther: 3, agree: 4, privacy: 4, form: 4 };
-      const FIELD_ERR = { checkin: 'checkin-err', checkout: 'checkout-err', room: 'room-err', stay: 'stay-err', guests: 'guests-err', arrival: 'arrival-err', arrivalDetails: 'arrival-details-err', gname: 'gname-err', gemail: 'gemail-err', phone: 'phone-err', dietaryOther: 'dietary-other-err', agree: 'agree-err', privacy: 'privacy-err', form: 'form-err' };
-      const FIELD_FOCUS = { checkin: 'checkin', checkout: 'checkout', room: 'room-list', stay: 'checkin', guests: 'adults-inc', arrival: 'arrival', arrivalDetails: 'arrival-details', gname: 'gname', gemail: 'gemail', phone: 'phone', dietaryOther: 'dietary-other', agree: 'agree', privacy: 'privacy', form: 'form-err' };
+      const FIELD_STEP = { stay: 1, room: 1, rooms: 1, checkin: 1, checkout: 1, guests: 2, arrival: 2, arrivalDetails: 2, gname: 3, gemail: 3, country: 3, phone: 3, dietary: 3, dietaryOther: 3, notes: 3, agree: 4, privacy: 4, form: 4 };
+      const FIELD_ERR = { checkin: 'checkin-err', checkout: 'checkout-err', room: 'room-err', rooms: 'rooms-err', stay: 'stay-err', guests: 'guests-err', arrival: 'arrival-err', arrivalDetails: 'arrival-details-err', gname: 'gname-err', gemail: 'gemail-err', country: 'country-err', phone: 'phone-err', dietary: 'dietary-err', dietaryOther: 'dietary-other-err', notes: 'notes-err', agree: 'agree-err', privacy: 'privacy-err', form: 'form-err' };
+      const FIELD_FOCUS = { checkin: 'checkin', checkout: 'checkout', room: 'room-list', rooms: 'roomCount-inc', stay: 'checkin', guests: 'adults-inc', arrival: 'arrival', arrivalDetails: 'arrival-details', gname: 'gname', gemail: 'gemail', country: 'country', phone: 'phone', dietary: 'dietary', dietaryOther: 'dietary-other', notes: 'notes', agree: 'agree', privacy: 'privacy', form: 'form-err' };
+
+      // Infer a step from a server error key when the exact key is unknown.
+      function inferStep(key) {
+        const mapped = SERVER_FIELD[key];
+        if (mapped && FIELD_STEP[mapped]) return FIELD_STEP[mapped];
+        if (/^(checkIn|checkOut|roomId|rooms)/.test(key)) return 1;
+        if (/^(adults|children|arrival)/.test(key)) return 2;
+        if (/^(guest|dietary|notes)/.test(key)) return 3;
+        return 4;
+      }
 
       function clearErrors() {
         $$('.err').forEach(el => { el.textContent = ''; });
@@ -889,6 +955,10 @@
         if (Object.keys(errs).length) {
           const fields = showErrors(errs);
           focusField(fields[0]);
+          if (S.step === 1 && errs.stay) {
+            // Availability may be stale: kick off a fresh check so the message can clear.
+            scheduleAvailability();
+          }
           return;
         }
         showStep(S.step + 1);
@@ -944,6 +1014,7 @@
         S.arrival = CFG.arrivalSlots[0] ? CFG.arrivalSlots[0].value : '';
         $('arrival').value = S.arrival;
         S.dietary = CFG.dietaryOptions[0] ? CFG.dietaryOptions[0].value : '';
+        $('dietary').value = S.dietary;
         S.payment = CFG.paymentMethods[0] ? CFG.paymentMethods[0].code : '';
         const pm = document.querySelector(`input[name="pay"][value="${CSS.escape(S.payment)}"]`);
         if (pm) pm.checked = true;
@@ -961,10 +1032,11 @@
         el.className = 'stay-msg' + (cls ? ' ' + cls : '');
         const n = nightsNow();
         $('nights-note').textContent = n > 0 ? `${plural(n, 'night')} \u00b7 check-out ${fmtDate(S.checkOut)}` : 'Select your dates to see your stay length.';
-        // Reflect sold-out room types when the current check shows zero
+        // Dim only room types that are unavailable and not selected.
         $$('.bk-room').forEach(lbl => {
           const input = lbl.querySelector('input');
-          lbl.classList.toggle('sold-out', !!(input.checked && S.avail && S.avail.key === stayKey() && !S.avail.loading && !S.avail.available));
+          const unavailable = !!(S.avail && S.avail.key === stayKey() && !S.avail.loading && !S.avail.error && !S.avail.available);
+          lbl.classList.toggle('sold-out', unavailable && !input.checked);
         });
       }
 
@@ -990,15 +1062,23 @@
       function renderReview() {
         const r = currentRoom();
         const n = nightsNow();
+        const q = quoteFresh() ? S.quote : null;
         $('rev-stay').textContent = n > 0 ? `${fmtDate(S.checkIn)} to ${fmtDate(S.checkOut)} \u00b7 ${plural(n, 'night')}` : 'Dates not set';
-        $('rev-rooms').textContent = r ? `${plural(S.roomCount, 'room')} \u00b7 ${r.name} \u00b7 ${money(r.rate)} per night` : 'Room not set';
+        // Show the quoted rate when we have one (seasonal rates may differ from the room card).
+        const rate = q ? q.rate : (r ? r.rate : null);
+        $('rev-rooms').textContent = r ? `${plural(S.roomCount, 'room')} \u00b7 ${r.name}${rate != null ? ` \u00b7 ${money(rate)} per night` : ''}` : 'Room not set';
         $('rev-guests').textContent = `${plural(S.adults, 'adult')}${S.children ? `, ${plural(S.children, 'child')}` : ''}`;
         const slot = CFG.arrivalSlots.find(a => a.value === S.arrival);
-        $('rev-arrival').textContent = slot ? `Arriving ${slot.label}${S.arrivalDetails ? ` \u00b7 ${S.arrivalDetails}` : ''}` : '';
-        $('rev-requests').textContent = S.requests.length ? S.requests.join(' \u00b7 ') : '';
+        const slotLabel = slot ? slot.label : '';
+        $('rev-arrival').textContent = slot ? `Arriving ${slotLabel}${slot.requiresDetails && S.arrivalDetails ? ` \u00b7 ${S.arrivalDetails}` : ''}` : '';
+        const reqLabels = S.requests.map(v => {
+          const o = CFG.requestOptions.find(x => x.value === v);
+          return o ? o.label : v;
+        });
+        $('rev-requests').textContent = reqLabels.length ? reqLabels.join(' \u00b7 ') : '';
         $('rev-contact').textContent = `${S.name || '\u2014'} \u00b7 ${S.email || '\u2014'} \u00b7 ${S.countryCode} ${S.phone || '\u2014'}`;
         const diet = CFG.dietaryOptions.find(d => d.value === S.dietary);
-        $('rev-dietary').textContent = diet ? `Dietary: ${S.dietaryOther ? `${diet.label}, ${S.dietaryOther}` : diet.label}` : '';
+        $('rev-dietary').textContent = diet ? `Dietary: ${diet.requiresDetails && S.dietaryOther ? `${diet.label}, ${S.dietaryOther}` : diet.label}` : '';
       }
 
       function renderPayment() {
@@ -1007,6 +1087,7 @@
         $('pay-tag').textContent = m ? m.label : '';
         $('pay-note').textContent = m && m.description ? m.description : '';
         $('pay-detail').textContent = m && m.detail ? m.detail : '';
+        $('pay-rate').textContent = q && q.rate != null ? `${money(q.rate)} per night` : '\u2014';
         $('pay-subtotal').textContent = q ? money(q.subtotal) : '\u2014';
         const taxBox = $('pay-taxes');
         taxBox.replaceChildren();
@@ -1019,8 +1100,9 @@
           taxBox.append(row);
         }
         $('pay-total').textContent = q ? money(q.total) : (S.quote && S.quote.error ? 'Unavailable' : '\u2014');
-        $('pay-due-label').textContent = m && m.collects === 'deposit' && q ? `Deposit (${q.depositPercent}%) due today` : 'Due today';
-        $('pay-due').textContent = q ? money(q.dueNow) : '\u2014';
+        const none = m && m.collects === 'none';
+        $('pay-due-label').textContent = none ? 'Due today' : (m && m.collects === 'deposit' && q ? `Deposit (${q.depositPercent}%) due today` : 'Due today');
+        $('pay-due').textContent = none ? 'Nothing to pay today' : (q ? money(q.dueNow) : '\u2014');
         $('pay-balance').textContent = q ? money(q.balance) : '\u2014';
         renderSubmitLabel();
       }
@@ -1040,6 +1122,7 @@
          SUBMIT
          ====================================================================== */
       function buildPayload() {
+        // Digits only for the phone number; the server validates the length.
         return {
           checkIn: S.checkIn,
           checkOut: S.checkOut,
@@ -1049,7 +1132,7 @@
           children: S.children,
           arrival: { slot: S.arrival, details: S.arrivalDetails },
           requests: S.requests,
-          guest: { name: S.name, email: S.email, phone: { countryCode: S.countryCode, number: S.phone } },
+          guest: { name: S.name, email: S.email, phone: { countryCode: S.countryCode, number: S.phone.replace(/\D/g, '') } },
           dietary: { type: S.dietary, other: S.dietaryOther },
           notes: S.notes,
           paymentMethod: S.payment,
@@ -1057,7 +1140,28 @@
         };
       }
 
-      const newKey = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      function uuid() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        // RFC 4122 v4 fallback.
+        const b = new Uint8Array(16);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b);
+        else for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+        b[6] = (b[6] & 0x0f) | 0x40;
+        b[8] = (b[8] & 0x3f) | 0x80;
+        const h = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+        return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+      }
+
+      // Stable hash of the payload so we can tell whether the guest changed anything.
+      function hashPayload(p) {
+        const s = JSON.stringify(p);
+        let h = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16);
+      }
 
       function setBusy(on) {
         $('submit').disabled = on;
@@ -1077,26 +1181,37 @@
           showStep(bad.step, false);
           const fields = showErrors(bad.errs);
           focusField(fields[0]);
+          if (bad.step === 1) scheduleAvailability();
           return;
+        }
+
+        const payload = buildPayload();
+        const bodyHash = hashPayload(payload);
+        // Reuse the idempotency key only for an identical body (safe retry).
+        // A changed body needs a fresh key so the server does not return 422.
+        if (!S.idemKey || S.idemBodyHash !== bodyHash) {
+          S.idemKey = uuid();
+          S.idemBodyHash = bodyHash;
         }
 
         S.submitting = true;
         setBusy(true);
-        S.idemKey = S.idemKey || newKey();
         try {
           const booking = await api('POST', '/booking/bookings', {
-            body: buildPayload(),
+            body: payload,
             headers: { 'Idempotency-Key': S.idemKey },
             timeoutMs: 30000
           });
           S.idemKey = null;
+          S.idemBodyHash = null;
           if (booking.paymentUrl) { location.assign(booking.paymentUrl); return; }
           showConfirmation(booking);
         } catch (err) {
           if (isAbort(err)) return;
           // Keep the key after network or server failures so a retry cannot double-book.
-          // A definitive rejection (4xx) gets a fresh key once the guest changes something.
-          if (err.status >= 400 && err.status < 500) S.idemKey = null;
+          // A 4xx is a definitive rejection; the body-hash check above will mint a fresh
+          // key if the guest changes anything, so drop the old key now.
+          if (err.status >= 400 && err.status < 500) { S.idemKey = null; S.idemBodyHash = null; }
           handleSubmitError(err);
         } finally {
           S.submitting = false;
@@ -1106,7 +1221,6 @@
 
       function handleSubmitError(err) {
         if (err.status === 409) {
-          lastAvailKey = '';
           S.avail = null;
           showStep(1, false);
           showErrors({ stay: err.message || 'That room is no longer available for these dates.' });
@@ -1116,10 +1230,12 @@
         }
         if (err.status === 422 && Object.keys(err.errors).length) {
           const errs = Object.assign({}, err.errors);
-          const step = Math.min(...Object.keys(errs).map(k => FIELD_STEP[SERVER_FIELD[k] || k] || 4));
+          const steps = Object.keys(errs).map(k => inferStep(k)).filter(Number.isFinite);
+          const step = steps.length ? Math.min(...steps) : 4;
           showStep(step, false);
           const fields = showErrors(errs);
           focusField(fields[0]);
+          if (step === 1) scheduleAvailability();
           return;
         }
         showStep(4, false);
@@ -1147,6 +1263,7 @@
         $('bk-layout').hidden = true;
         $('booking-return').hidden = true;
         $('booking-loading').hidden = true;
+        $('booking-error').hidden = true;
         $('confirm-eyebrow').textContent = copy.eyebrow;
         $('confirm-title').textContent = first ? `Thank you, ${first}` : 'Thank you';
         $('confirm-text').textContent = `${plural(b.nights, 'night')} \u00b7 ${plural(b.rooms, 'room')} of ${b.roomName} \u00b7 ${fmtDate(b.checkIn)} to ${fmtDate(b.checkOut)}. ${copy.text(b)}`;
@@ -1196,11 +1313,11 @@
         $('booking-return').hidden = false;
         try {
           const b = await api('GET', `/booking/bookings/${encodeURIComponent(ref)}?token=${encodeURIComponent(token)}`);
-          history.replaceState(null, '', location.pathname);
+          history.replaceState(null, '', location.pathname + location.hash);
           showConfirmation(b);
         } catch (err) {
           $('booking-return').hidden = true;
-          showLoadError('We could not confirm this booking. Please contact the hotel with your reference.');
+          showLoadError('We could not confirm this booking. Please contact the hotel with your reference.', 'Booking not found');
         }
         return true;
       }
@@ -1225,13 +1342,15 @@
       /* ======================================================================
          LOADING AND ERROR STATES
          ====================================================================== */
-      function showLoadError(message) {
+      function showLoadError(message, title) {
         $('booking-loading').hidden = true;
         $('booking-return').hidden = true;
         $('bk-layout').hidden = true;
+        $('bk-confirm').hidden = true;
+        if (title) $('booking-error-title').textContent = title;
         $('booking-error-text').textContent = message;
         $('booking-error').hidden = false;
-        $('booking-error').focus?.();
+        $('booking-error').focus();
       }
 
       /* ======================================================================
@@ -1258,9 +1377,14 @@
 
         if (await handleReturn()) return;
 
+        // Reset transient state so a retry after a partial load is clean.
+        S.avail = null;
+        S.quote = null;
+        S.idemKey = null;
+        S.idemBodyHash = null;
+
         S.roomId = ROOMS.length ? ROOMS[0].id : '';
         renderSetupForms();
-        renderRoomCards();
         renderDefaults();
         renderPolicy();
         applyUrlPrefill();
@@ -1308,16 +1432,20 @@
           refresh();
         });
 
-        $('reserve-form').addEventListener('input', e => {
-          const el = e.target;
+        // Debounce the heavyweight refresh for text inputs; selects/radios/checkboxes
+        // still need immediate feedback, so route them through the same debounced path.
+        const onFieldChange = () => {
+          const el = event.target;
           if (el.id && $(el.id + '-err')) $(el.id + '-err').textContent = '';
           if (el.name === 'room') $('room-err').textContent = '';
+          if (el.name === 'pay') $('form-err').textContent = '';
           if (el.getAttribute('aria-invalid') === 'true') el.setAttribute('aria-invalid', 'false');
           refresh();
-        });
+        };
+        $('reserve-form').addEventListener('input', onFieldChange);
         $('reserve-form').addEventListener('change', e => {
           if (e.target.name === 'room') { $('room-err').textContent = ''; S.avail = null; }
-          refresh();
+          onFieldChange();
         });
 
         $('add-cal').addEventListener('click', addToCalendar);

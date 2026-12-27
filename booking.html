@@ -1,77 +1,55 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-api-base="/api">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Reserve a room at Racecourse Inn Hotel, Eldoret. Check-in from 2:00 PM, check-out by 10:00 AM.">
+  <meta name="description" content="Reserve a room at Racecourse Inn Hotel, Eldoret.">
+  <meta name="robots" content="index, follow">
   <title>Reserve | Racecourse Inn Hotel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-
-  <!--
-    ==========================================================================
-    CONFIGURATION
-    Change these values here. Later, the admin page will supply them from the
-    server. Set apiBase to the backend URL (e.g. "/api") when the backend is
-    live. While apiBase is empty, a built-in mock backend is used so the page
-    can be tested without a server. Nothing here decides prices: the server
-    does that.
-    ==========================================================================
-  -->
-  <script>
-    window.RC_CONFIG = {
-      apiBase: '',
-      hotel: {
-        name: 'Racecourse Inn Hotel',
-        address: 'Kisumu Road, Eldoret, Kenya',
-        phone: '+254 721 865 906',
-        timezone: 'Africa/Nairobi',
-        currency: 'KES'
-      },
-      booking: {
-        sameDayCutoffHour: 18,   // same-day check-in closes at this hour (hotel time)
-        maxAdvanceDays: 365,     // how far ahead guests can book
-        maxNights: 30,           // longest single stay
-        maxRooms: 4,             // rooms per booking
-        depositPercent: 30       // mock quote only; the server sets the real value
-      },
-      mock: {
-        paymentOutcome: 'pending' // testing only: 'pending' or 'paid'
-      }
-    };
-  </script>
-
   <style>
     [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
     .booking-section { padding: 0 0 clamp(80px, 10vw, 130px); }
     .bk-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(36px, 6vw, 80px); align-items: start; }
     .bk-main { min-width: 0; }
-    .bk-page-msg { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+
+    /* Status panels (loading, errors, notices) */
+    .bk-panel { max-width: 720px; margin: 0 auto; padding: clamp(40px, 6vw, 70px) clamp(24px, 5vw, 56px); border: 1px solid var(--line); background: var(--ink-2); text-align: center; }
+    .bk-panel h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4vw, 2.6rem); margin-bottom: 14px; }
+    .bk-panel p { color: var(--muted); margin: 0 auto 26px; max-width: 52ch; }
+    .bk-panel-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .bk-panel.error { border-color: rgba(232, 165, 143, 0.6); }
+    .bk-skeleton { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .bk-skeleton span { display: block; height: 210px; border: 1px solid var(--line); background: linear-gradient(90deg, var(--ink-2), var(--ink-3), var(--ink-2)); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
+    @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .bk-skeleton span { animation: none; } }
 
     /* Progress */
     .bk-steps { list-style: none; display: flex; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
     .bk-steps li { flex: 1; }
     .bk-step-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 18px 0 16px; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--muted); font: inherit; font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; }
-    .bk-step-btn:disabled { cursor: default; }
     .bk-step-btn:not(:disabled) { color: var(--ivory); cursor: pointer; }
+    .bk-step-btn:disabled { cursor: default; }
     .bk-step-btn .num { width: 28px; height: 28px; flex-shrink: 0; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font-size: 0.72rem; letter-spacing: 0; }
     .bk-steps li.active .bk-step-btn { color: var(--gold-soft); border-bottom-color: var(--gold); }
     .bk-steps li.active .num { background: var(--gold); border-color: var(--gold); color: var(--ink); }
     .bk-steps li.done .num { border-color: var(--gold); color: var(--gold); }
     .bk-step-count { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.24em; text-transform: uppercase; margin-bottom: 10px; }
-    .bk-title { font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 4vw, 3rem); line-height: 1.1; margin-bottom: 34px; }
+    .bk-title { font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 4vw, 3rem); line-height: 1.1; margin-bottom: 34px; outline: none; }
 
-    /* Steps and fields */
+    /* Fields */
     .bk-step { display: grid; gap: 30px; }
     .bk-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     .bk-fieldset legend { font-size: 0.66rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; padding: 0; }
     .bk-fieldset legend small { color: var(--muted); letter-spacing: 0.04em; text-transform: none; font-size: 0.8rem; }
     .bk-note { color: var(--muted); font-size: 0.85rem; margin-top: 12px; }
     .err { color: #e8a58f; font-size: 0.82rem; min-height: 1.2em; margin-top: 6px; }
-    .stay-msg { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
+    .stay-msg { font-size: 0.9rem; color: var(--muted); margin-top: 4px; min-height: 1.4em; }
     .stay-msg.ok { color: #a9c9a0; }
     .stay-msg.err { color: #e8a58f; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -79,6 +57,7 @@
     .bk-presets { display: flex; gap: 10px; flex-wrap: wrap; }
     .bk-chip { min-height: 44px; padding: 0 18px; background: none; border: 1px solid var(--line); color: var(--gold-soft); font: inherit; font-size: 0.8rem; letter-spacing: 0.06em; cursor: pointer; transition: border-color .3s, background .3s; }
     .bk-chip:hover { border-color: var(--gold); background: rgba(201, 164, 100, 0.08); }
+    .bk-chip:focus-visible, .bk-step-btn:focus-visible, .bk-edit:focus-visible, .stepper button:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 3px; }
 
     /* Room cards */
     .bk-rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -92,6 +71,7 @@
     .bk-room:hover .bk-room-body { border-color: rgba(201, 164, 100, 0.5); }
     .bk-room input:checked + .bk-room-body { border-color: var(--gold); background: var(--ink-3); box-shadow: inset 0 0 0 1px var(--gold); }
     .bk-room input:focus-visible + .bk-room-body { outline: 2px solid var(--gold-soft); outline-offset: 3px; }
+    .bk-room.sold-out .bk-room-body { opacity: 0.55; }
 
     /* Counters */
     .bk-counter { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--line); }
@@ -115,6 +95,7 @@
     .bk-opt:has(input:focus-visible) { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
     .bk-opt small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
     .bk-radios { display: grid; gap: 12px; }
+    .bk-checks-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
     /* Review */
     .bk-review { display: grid; border-top: 1px solid var(--line); }
@@ -133,7 +114,7 @@
     .pay-note { color: var(--muted); font-size: 0.84rem; }
 
     /* Policy */
-    .policy { border: 1px solid var(--line); background: var(--ink-2); padding: 22px 24px; }
+    .policy { border: 1px solid var(--line); background: var(--ink-2); padding: 22px 24px; max-height: 320px; overflow: auto; }
     .policy h3 { font-size: 1.2rem; margin-bottom: 8px; }
     .policy p { color: var(--muted); font-size: 0.9rem; white-space: pre-line; }
 
@@ -176,7 +157,7 @@
     @media (max-width: 640px) {
       .bk-step-btn .lbl { display: none; }
       .bk-step-btn { padding: 16px 0 14px; }
-      .form-row, .phone-row, .bk-rooms, .bk-checks { grid-template-columns: 1fr; }
+      .form-row, .phone-row, .bk-rooms, .bk-checks-list, .bk-skeleton { grid-template-columns: 1fr; }
       .bk-room-body { padding: 22px; }
       .bk-actions { flex-direction: column-reverse; }
       .bk-actions .btn { width: 100%; min-width: 0; }
@@ -203,28 +184,56 @@
         <li><a href="dining.html">Dining</a></li>
         <li><a href="location.html">Location</a></li>
         <li><a href="contact.html">Contact</a></li>
-        <li><a href="booking.html" class="btn btn-outline nav-cta">Reserve</a></li>
+        <li><a href="booking.html" class="btn btn-outline nav-cta" aria-current="page">Reserve</a></li>
       </ul>
       <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
     </nav>
   </header>
 
-  <main>
+  <main id="main">
     <section class="page-hero">
       <div class="container reveal">
         <span class="eyebrow center">Reservations</span>
         <h1>Reserve your <em>stay</em></h1>
-        <p class="lead">Four quick steps. Pay now, pay a deposit, or settle at the hotel &mdash; your choice.</p>
+        <p class="lead">Choose your dates, confirm your details and pick how you would like to pay.</p>
       </div>
     </section>
 
-    <section class="booking-section">
+    <section class="booking-section" id="booking-section">
       <div class="container">
-        <div class="bk-layout" id="bk-layout">
 
+        <noscript>
+          <div class="bk-panel error">
+            <h2>Online booking needs JavaScript</h2>
+            <p>Please turn on JavaScript, or contact the hotel directly.</p>
+            <div class="bk-panel-actions"><a href="contact.html" class="btn btn-gold">Contact the hotel</a></div>
+          </div>
+        </noscript>
+
+        <!-- Loading state -->
+        <div id="booking-loading" class="bk-panel" role="status" aria-live="polite">
+          <h2>Loading reservations</h2>
+          <div class="bk-skeleton" aria-hidden="true"><span></span><span></span></div>
+        </div>
+
+        <!-- Error state: shown when the booking service cannot be reached -->
+        <div id="booking-error" class="bk-panel error" role="alert" hidden>
+          <h2 id="booking-error-title">Online booking is unavailable</h2>
+          <p id="booking-error-text">We could not load the reservation form. Please try again, or contact the hotel.</p>
+          <div class="bk-panel-actions">
+            <button type="button" class="btn btn-gold" id="booking-retry">Try again</button>
+            <a href="contact.html" class="btn btn-outline">Contact the hotel</a>
+          </div>
+        </div>
+
+        <!-- Return state: shown after a payment provider redirects back -->
+        <div id="booking-return" class="bk-panel" role="status" aria-live="polite" hidden>
+          <h2>Checking your booking</h2>
+          <p>Please wait while we confirm your reservation.</p>
+        </div>
+
+        <div class="bk-layout" id="bk-layout" hidden>
           <div class="bk-main">
-            <p class="bk-page-msg" id="page-msg" role="status" aria-live="polite">Loading rooms&hellip;</p>
-
             <ol class="bk-steps" aria-label="Reservation progress">
               <li data-step="1" class="active"><button type="button" class="bk-step-btn" data-go="1" disabled><span class="num">1</span><span class="lbl">Dates &amp; room</span></button></li>
               <li data-step="2"><button type="button" class="bk-step-btn" data-go="2" disabled><span class="num">2</span><span class="lbl">Guests</span></button></li>
@@ -232,38 +241,34 @@
               <li data-step="4"><button type="button" class="bk-step-btn" data-go="4" disabled><span class="num">4</span><span class="lbl">Review &amp; pay</span></button></li>
             </ol>
             <p class="bk-step-count" id="step-count" aria-live="polite">Step 1 of 4</p>
-            <h2 class="bk-title" id="step-title">Choose your dates</h2>
+            <h2 class="bk-title" id="step-title" tabindex="-1">Choose your dates</h2>
 
             <form id="reserve-form" novalidate>
 
-              <!-- STEP 1: dates, rooms, room type -->
+              <!-- STEP 1 -->
               <div class="bk-step" data-step="1">
-                <div class="bk-presets" role="group" aria-label="Quick length of stay">
-                  <button type="button" class="bk-chip" data-nights="1">1 night</button>
-                  <button type="button" class="bk-chip" data-nights="2">2 nights</button>
-                  <button type="button" class="bk-chip" data-nights="7">1 week</button>
-                </div>
+                <div class="bk-presets" role="group" aria-label="Quick length of stay" id="presets"></div>
 
                 <div class="form-row">
                   <div class="fld">
                     <label for="checkin">Check-in</label>
-                    <input class="inp" id="checkin" type="date" autocomplete="off">
+                    <input class="inp" id="checkin" name="checkin" type="date" autocomplete="off" aria-describedby="checkin-err">
                     <p class="err" id="checkin-err" aria-live="polite"></p>
                   </div>
                   <div class="fld">
                     <label for="checkout">Check-out</label>
-                    <input class="inp" id="checkout" type="date" autocomplete="off">
+                    <input class="inp" id="checkout" name="checkout" type="date" autocomplete="off" aria-describedby="checkout-err">
                     <p class="err" id="checkout-err" aria-live="polite"></p>
                   </div>
                 </div>
                 <p class="bk-note" id="nights-note">Select your dates to see your stay length.</p>
 
                 <div class="bk-counter">
-                  <div><strong>Rooms</strong><span>Same room type for all rooms</span></div>
+                  <div><strong>Rooms</strong><span>All rooms share one room type</span></div>
                   <div class="stepper">
-                    <button type="button" data-field="rooms" data-delta="-1" id="rooms-dec" aria-label="Fewer rooms">&minus;</button>
-                    <output id="rooms-out" aria-live="polite">1</output>
-                    <button type="button" data-field="rooms" data-delta="1" id="rooms-inc" aria-label="More rooms">+</button>
+                    <button type="button" data-field="roomCount" data-delta="-1" id="roomCount-dec" aria-label="Fewer rooms">&minus;</button>
+                    <output id="roomCount-out" aria-live="polite">1</output>
+                    <button type="button" data-field="roomCount" data-delta="1" id="roomCount-inc" aria-label="More rooms">+</button>
                   </div>
                 </div>
 
@@ -275,24 +280,24 @@
 
                 <div>
                   <p class="stay-msg" id="stay-msg" aria-live="polite"></p>
-                  <p class="err" id="stay-err" role="alert" tabindex="-1"></p>
+                  <p class="err" id="stay-err" aria-live="polite"></p>
                 </div>
               </div>
 
-              <!-- STEP 2: guests and arrival -->
+              <!-- STEP 2 -->
               <div class="bk-step" data-step="2" hidden>
                 <fieldset class="bk-fieldset">
                   <legend>Guests</legend>
                   <div class="bk-counter">
-                    <div><strong>Adults</strong><span>Age 18 and over</span></div>
+                    <div><strong>Adults</strong><span id="adults-hint">Age 18 and over</span></div>
                     <div class="stepper">
                       <button type="button" data-field="adults" data-delta="-1" id="adults-dec" aria-label="Fewer adults">&minus;</button>
-                      <output id="adults-out" aria-live="polite">2</output>
+                      <output id="adults-out" aria-live="polite">1</output>
                       <button type="button" data-field="adults" data-delta="1" id="adults-inc" aria-label="More adults">+</button>
                     </div>
                   </div>
                   <div class="bk-counter">
-                    <div><strong>Children</strong><span>Under 18</span></div>
+                    <div><strong>Children</strong><span id="children-hint">Under 18</span></div>
                     <div class="stepper">
                       <button type="button" data-field="children" data-delta="-1" id="children-dec" aria-label="Fewer children">&minus;</button>
                       <output id="children-out" aria-live="polite">0</output>
@@ -305,92 +310,63 @@
 
                 <div class="fld">
                   <label for="arrival">Expected arrival</label>
-                  <select class="inp" id="arrival">
-                    <option value="14:00-16:00" selected>2:00 PM &ndash; 4:00 PM</option>
-                    <option value="16:00-18:00">4:00 PM &ndash; 6:00 PM</option>
-                    <option value="18:00-21:00">6:00 PM &ndash; 9:00 PM</option>
-                    <option value="after-21:00">After 9:00 PM (tell us below)</option>
-                  </select>
-                  <p class="bk-note">Check-in is from 2:00 PM.</p>
+                  <select class="inp" id="arrival" name="arrival"></select>
                   <p class="err" id="arrival-err" aria-live="polite"></p>
                 </div>
 
                 <div class="fld" id="arrival-details-wrap" hidden>
-                  <label for="arrival-details">Expected arrival time and details</label>
-                  <input class="inp" id="arrival-details" type="text" placeholder="For example: flight lands 10:40 PM, driving from Nakuru">
+                  <label for="arrival-details" id="arrival-details-label">Details</label>
+                  <input class="inp" id="arrival-details" name="arrivalDetails" type="text" autocomplete="off">
                   <p class="err" id="arrival-details-err" aria-live="polite"></p>
                 </div>
 
                 <fieldset class="bk-fieldset">
-                  <legend>Requests <small>(noted with your booking, not guaranteed)</small></legend>
-                  <div class="bk-checks">
-                    <label class="bk-opt"><input type="checkbox" name="req" value="Quiet room"><span>Quiet room</span></label>
-                    <label class="bk-opt"><input type="checkbox" name="req" value="Extra pillows or blankets"><span>Extra pillows or blankets</span></label>
-                    <label class="bk-opt"><input type="checkbox" name="req" value="Accessibility support"><span>Accessibility support</span></label>
-                    <label class="bk-opt"><input type="checkbox" name="req" value="Extra bed or cot"><span>Extra bed or cot</span></label>
-                  </div>
+                  <legend>Requests <small id="requests-note"></small></legend>
+                  <div class="bk-checks-list" id="requests"></div>
                 </fieldset>
               </div>
 
-              <!-- STEP 3: contact and preferences -->
+              <!-- STEP 3 -->
               <div class="bk-step" data-step="3" hidden>
                 <div class="form-row">
                   <div class="fld">
                     <label for="gname">Full name</label>
-                    <input class="inp" id="gname" type="text" autocomplete="name">
+                    <input class="inp" id="gname" name="gname" type="text" autocomplete="name">
                     <p class="err" id="gname-err" aria-live="polite"></p>
                   </div>
                   <div class="fld">
                     <label for="gemail">Email</label>
-                    <input class="inp" id="gemail" type="email" autocomplete="email" inputmode="email">
+                    <input class="inp" id="gemail" name="gemail" type="email" autocomplete="email" inputmode="email" spellcheck="false">
                     <p class="err" id="gemail-err" aria-live="polite"></p>
                   </div>
                 </div>
                 <div class="phone-row">
                   <div class="fld">
                     <label for="country">Country code</label>
-                    <select class="inp" id="country">
-                      <option value="+254" data-name="Kenya" data-min="9" data-max="9" selected>Kenya (+254)</option>
-                      <option value="+256" data-name="Uganda" data-min="9" data-max="9">Uganda (+256)</option>
-                      <option value="+255" data-name="Tanzania" data-min="9" data-max="9">Tanzania (+255)</option>
-                      <option value="+250" data-name="Rwanda" data-min="9" data-max="9">Rwanda (+250)</option>
-                      <option value="+211" data-name="South Sudan" data-min="9" data-max="9">South Sudan (+211)</option>
-                      <option value="+971" data-name="UAE" data-min="9" data-max="9">UAE (+971)</option>
-                      <option value="+44" data-name="United Kingdom" data-min="10" data-max="10">United Kingdom (+44)</option>
-                      <option value="+1" data-name="United States" data-min="10" data-max="10">United States (+1)</option>
-                      <option value="+86" data-name="China" data-min="11" data-max="11">China (+86)</option>
-                      <option value="+" data-name="Other" data-min="6" data-max="12">Other</option>
-                    </select>
+                    <select class="inp" id="country" name="country" autocomplete="tel-country-code"></select>
                   </div>
                   <div class="fld">
                     <label for="phone">Mobile number</label>
-                    <input class="inp" id="phone" type="tel" autocomplete="tel-national" inputmode="tel">
+                    <input class="inp" id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel">
                     <p class="err" id="phone-err" aria-live="polite"></p>
                   </div>
                 </div>
                 <div class="fld">
                   <label for="dietary">Dietary requirements</label>
-                  <select class="inp" id="dietary">
-                    <option selected>None</option>
-                    <option>Vegetarian</option>
-                    <option>Vegan</option>
-                    <option>Halal</option>
-                    <option>Gluten-free</option>
-                    <option>Other</option>
-                  </select>
+                  <select class="inp" id="dietary" name="dietary"></select>
                 </div>
                 <div class="fld" id="dietary-other-wrap" hidden>
-                  <label for="dietary-other">Please describe</label>
-                  <input class="inp" id="dietary-other" type="text">
+                  <label for="dietary-other" id="dietary-other-label">Please describe</label>
+                  <input class="inp" id="dietary-other" name="dietaryOther" type="text" autocomplete="off">
                   <p class="err" id="dietary-other-err" aria-live="polite"></p>
                 </div>
                 <div class="fld">
                   <label for="notes">Anything else we should know</label>
-                  <textarea class="inp" id="notes" placeholder="Occasion, accessibility needs or anything else"></textarea>
+                  <textarea class="inp" id="notes" name="notes" rows="4"></textarea>
                 </div>
               </div>
 
-              <!-- STEP 4: review and pay -->
+              <!-- STEP 4 -->
               <div class="bk-step" data-step="4" hidden>
                 <div class="bk-review">
                   <div class="bk-block">
@@ -409,26 +385,13 @@
 
                 <fieldset class="bk-fieldset">
                   <legend>Payment</legend>
-                  <div class="bk-radios">
-                    <label class="bk-opt radio">
-                      <input type="radio" name="pay" value="pay_now" checked>
-                      <span>Pay now <small>Card or M-Pesa &middot; secures your room once payment succeeds</small></span>
-                    </label>
-                    <label class="bk-opt radio">
-                      <input type="radio" name="pay" value="pay_deposit">
-                      <span>Pay a deposit now <small>The balance is paid at the hotel</small></span>
-                    </label>
-                    <label class="bk-opt radio">
-                      <input type="radio" name="pay" value="pay_at_hotel">
-                      <span>Pay at the hotel <small>No payment today &middot; our team confirms your room and rate</small></span>
-                    </label>
-                  </div>
+                  <div class="bk-radios" id="payment-options"></div>
                   <p class="bk-note" id="pay-note"></p>
                 </fieldset>
 
                 <div class="pay-panel" id="pay-panel">
-                  <span class="pay-tag" id="pay-tag">Pay now</span>
-                  <h3>Amount due</h3>
+                  <span class="pay-tag" id="pay-tag"></span>
+                  <h3>Amount</h3>
                   <div class="pay-line"><span>Room subtotal</span><span id="pay-subtotal">&mdash;</span></div>
                   <div id="pay-taxes"></div>
                   <div class="pay-line"><span>Total stay</span><span class="pay-total" id="pay-total">&mdash;</span></div>
@@ -439,18 +402,18 @@
 
                 <section class="policy" aria-labelledby="policy-title">
                   <h3 id="policy-title">Cancellation policy</h3>
-                  <p id="policy-text">Loading policy&hellip;</p>
+                  <p id="policy-text"></p>
                 </section>
 
                 <label class="bk-opt bk-agree">
-                  <input type="checkbox" id="agree">
-                  <span>I have read the cancellation policy and understand that availability and rates are confirmed by the reservations team.</span>
+                  <input type="checkbox" id="agree" name="agree" aria-describedby="agree-err">
+                  <span>I have read the cancellation policy.</span>
                 </label>
                 <p class="err" id="agree-err" aria-live="polite"></p>
 
                 <label class="bk-opt bk-agree">
-                  <input type="checkbox" id="privacy">
-                  <span>I agree that my details are used to manage this reservation. Read our <a href="privacy.html">privacy notice</a>.</span>
+                  <input type="checkbox" id="privacy" name="privacy" aria-describedby="privacy-err">
+                  <span>I agree that my details are used to manage this reservation. Read the <a href="privacy.html">privacy notice</a>.</span>
                 </label>
                 <p class="err" id="privacy-err" aria-live="polite"></p>
               </div>
@@ -458,14 +421,14 @@
               <div class="bk-actions">
                 <button type="button" class="btn btn-outline" id="back" hidden>Back</button>
                 <button type="button" class="btn btn-gold" id="next">Continue</button>
-                <button type="submit" class="btn btn-gold" id="submit" hidden>Pay now</button>
+                <button type="submit" class="btn btn-gold" id="submit" hidden>Continue</button>
               </div>
               <p class="err" id="form-err" role="alert" tabindex="-1"></p>
             </form>
           </div>
 
-          <aside class="bk-summary" aria-label="Your stay summary">
-            <span class="eyebrow">Your stay</span>
+          <aside class="bk-summary" aria-labelledby="summary-title">
+            <span class="eyebrow" id="summary-title">Your stay</span>
             <dl>
               <div><dt>Check-in</dt><dd id="sum-in">Not set</dd></div>
               <div><dt>Check-out</dt><dd id="sum-out">Not set</dd></div>
@@ -473,27 +436,22 @@
               <div><dt>Rooms</dt><dd id="sum-room">&mdash;</dd></div>
               <div><dt>Guests</dt><dd id="sum-guests">&mdash;</dd></div>
               <div><dt>Arrival</dt><dd id="sum-arrival">&mdash;</dd></div>
-              <div><dt>Payment</dt><dd id="sum-pay">Pay now</dd></div>
+              <div><dt>Payment</dt><dd id="sum-pay">&mdash;</dd></div>
               <div class="total-row"><dt>Total</dt><dd id="sum-total">&mdash;</dd></div>
             </dl>
-            <ul class="bk-included">
-              <li>Continental breakfast, 7:00 to 10:00 AM</li>
-              <li>Free self-parking</li>
-              <li>Free Wi-Fi in rooms and public areas</li>
-              <li>24-hour front desk</li>
-            </ul>
-            <p class="bk-help">Prefer to book by phone? <a href="tel:+254721865906">+254 721 865 906</a></p>
+            <ul class="bk-included" id="included"></ul>
+            <p class="bk-help">Prefer to book by phone? <a id="hotel-phone-link" href="contact.html">Call the front desk</a></p>
           </aside>
         </div>
 
         <div class="bk-confirm" id="bk-confirm" hidden tabindex="-1">
-          <span class="eyebrow center" id="confirm-eyebrow">Request received</span>
-          <h2 id="confirm-title">Thank you</h2>
+          <span class="eyebrow center" id="confirm-eyebrow"></span>
+          <h2 id="confirm-title"></h2>
           <p class="lead" id="confirm-text"></p>
           <div class="bk-ref"><span>Your reference</span><strong id="confirm-ref"></strong></div>
           <div class="bk-confirm-actions">
             <button type="button" class="btn btn-gold" id="add-cal">Add to calendar</button>
-            <a href="tel:+254721865906" class="btn btn-outline">Call the front desk</a>
+            <a id="confirm-call" href="contact.html" class="btn btn-outline">Contact the hotel</a>
             <a href="index.html" class="btn btn-outline">Back to home</a>
           </div>
         </div>
@@ -506,7 +464,7 @@
       <div class="footer-grid">
         <div>
           <a href="index.html" class="logo">Racecourse<small>Inn &middot; Eldoret</small></a>
-          <p>A 3-star bed and breakfast on Kisumu Road, Eldoret.</p>
+          <p>Kisumu Road, Eldoret.</p>
         </div>
         <div>
           <h4>Explore</h4>
@@ -520,8 +478,6 @@
         <div>
           <h4>Visit</h4>
           <ul>
-            <li>Kisumu Road, Eldoret</li>
-            <li>+254 721 865 906</li>
             <li><a href="contact.html">Contact us</a></li>
             <li><a href="chat.html">Chat with us</a></li>
           </ul>
@@ -538,438 +494,372 @@
 
   <script src="script.js"></script>
   <script>
+    /*
+      Booking page. Every value shown (hotel details, rooms, rates, rules,
+      countries, arrival times, requests, payment methods, policy, availability,
+      prices) comes from the backend. This page holds no business data.
+      The API contract is in booking-api-contract.md.
+    */
     (function () {
       'use strict';
 
       /* ======================================================================
-         API CONTRACT (for the backend and admin pages)
-         ----------------------------------------------------------------------
-         GET   /rooms        -> [{ id, name, description, rate, maxAdults,
-                                   maxChildren, amenities[] }]
-         GET   /policies     -> { cancellation: "text" }
-         POST  /availability body { checkIn, checkOut, roomId, rooms }
-                             -> { available, unitsLeft, maxRooms }
-         POST  /quote        body { checkIn, checkOut, roomId, rooms, paymentMethod }
-                             -> { currency, nights, rooms, rate, subtotal,
-                                  taxes: [{ label, amount }], total, dueNow,
-                                  balance, depositPercent }
-         POST  /bookings     headers { Idempotency-Key }
-                             body (see buildPayload) -> { reference, status,
-                                  paymentUrl|null, checkIn, checkOut, nights,
-                                  roomName, rooms, adults, children, total,
-                                  dueNow, balance, currency, paymentMethod }
-                             status: confirmed | paid | pending_payment |
-                                     request_received
-                             409 = room no longer available
-                             422 = { errors: { fieldName: "message" } }
-         GET   /bookings/:ref -> same shape as POST /bookings response.
-                             The backend must verify the caller (for example
-                             with reference plus email) before returning it.
-
-         Rule: the browser never sends a price. The server calculates every
-         amount from its own rate table and returns it.
+         HELPERS
          ====================================================================== */
-
-      const C = window.RC_CONFIG;
       const $ = id => document.getElementById(id);
       const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-      const DAY = 864e5;
-      const ISO = /^\d{4}-\d{2}-\d{2}$/;
-      const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-      /* ---------- Dates (all calendar maths in UTC, all "today" in hotel time) ---------- */
-      const toUTC = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
-      const addDays = (s, n) => new Date(toUTC(s) + n * DAY).toISOString().slice(0, 10);
-      const nightsBetween = (a, b) => Math.round((toUTC(b) - toUTC(a)) / DAY);
-      const fmtDate = s => new Date(toUTC(s)).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-      const money = n => `${C.hotel.currency} ${Number(n).toLocaleString('en-KE')}`;
-      const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-      const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
+      const ISO = /^\d{4}-\d{2}-\d{2}$/;
+      const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      const DAY = 864e5;
+
+      let MONEY = null;
+      const money = n => (MONEY ? MONEY.format(n) : String(n));
+
+      /* ======================================================================
+         DATES (all calendar maths in UTC; "today" is hotel time)
+         ====================================================================== */
+      const utc = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+      const addDays = (s, n) => new Date(utc(s) + n * DAY).toISOString().slice(0, 10);
+      const nightsBetween = (a, b) => Math.round((utc(b) - utc(a)) / DAY);
+      const fmtDate = s => new Date(utc(s)).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
       function hotelToday() {
         const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
-          timeZone: C.hotel.timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'
+          timeZone: CFG.hotel.timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'
         }).formatToParts(new Date()).map(x => [x.type, x.value]));
         return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) };
       }
-      const earliestCheckIn = () => { const t = hotelToday(); return t.hour >= C.booking.sameDayCutoffHour ? addDays(t.date, 1) : t.date; };
-      const latestCheckIn = () => addDays(hotelToday().date, C.booking.maxAdvanceDays);
+      const earliestCheckIn = () => { const t = hotelToday(); return t.hour >= CFG.rules.sameDayCutoffHour ? addDays(t.date, 1) : t.date; };
+      const latestCheckIn = () => addDays(hotelToday().date, CFG.rules.maxAdvanceDays);
 
-      /* ---------- API layer ---------- */
+      /* ======================================================================
+         API
+         ====================================================================== */
       class ApiError extends Error {
-        constructor(status, message, errors = {}) { super(message); this.status = status; this.errors = errors; }
+        constructor(status, message, errors) { super(message); this.status = status; this.errors = errors || {}; }
       }
 
-      async function call(method, path, body, headers = {}) {
-        if (!C.apiBase) return MockBackend.handle(method, path, body, headers); // remove when backend is live
-        const res = await fetch(C.apiBase + path, {
-          method,
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...headers },
-          body: body ? JSON.stringify(body) : undefined
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new ApiError(res.status, data.message || '', data.errors || {});
+      const API_BASE = (document.documentElement.dataset.apiBase || '/api').replace(/\/$/, '');
+      let CSRF = '';
+
+      async function api(method, path, opts = {}) {
+        const { body, headers = {}, signal, timeoutMs = 15000 } = opts;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        const forward = () => ctrl.abort();
+        if (signal) { if (signal.aborted) ctrl.abort(); else signal.addEventListener('abort', forward, { once: true }); }
+        const reqHeaders = { Accept: 'application/json', ...headers };
+        if (body !== undefined) reqHeaders['Content-Type'] = 'application/json';
+        if (method !== 'GET' && CSRF) reqHeaders['X-CSRF-Token'] = CSRF;
+        let res;
+        try {
+          res = await fetch(API_BASE + path, {
+            method, credentials: 'same-origin', signal: ctrl.signal, headers: reqHeaders,
+            body: body !== undefined ? JSON.stringify(body) : undefined
+          });
+        } catch (err) {
+          if (signal && signal.aborted) throw err;          // caller cancelled: not an error to show
+          if (!navigator.onLine) throw new ApiError(0, 'You appear to be offline. Check your connection and try again.');
+          throw new ApiError(0, 'The booking service did not respond. Please try again.');
+        } finally {
+          clearTimeout(timer);
+          if (signal) signal.removeEventListener('abort', forward);
+        }
+        const data = res.status === 204 ? null : await res.json().catch(() => null);
+        if (!res.ok) throw new ApiError(res.status, (data && (data.detail || data.title)) || 'Something went wrong. Please try again.', data && data.errors);
         return data;
       }
 
-      const API = {
-        rooms: () => call('GET', '/rooms'),
-        policies: () => call('GET', '/policies'),
-        availability: body => call('POST', '/availability', body),
-        quote: body => call('POST', '/quote', body),
-        createBooking: (body, key) => call('POST', '/bookings', body, { 'Idempotency-Key': key }),
-        getBooking: ref => call('GET', `/bookings/${encodeURIComponent(ref)}`)
-      };
+      const isAbort = err => err && err.name === 'AbortError';
 
       /* ======================================================================
-         MOCK BACKEND. Used only while C.apiBase is empty. It shows the real
-         behaviour (inventory, occupancy, server-side pricing, 409/422 errors)
-         so the page can be tested now. Delete this block when the backend is live.
+         STATE
          ====================================================================== */
-      const MockBackend = (() => {
-        const ROOMS = [
-          { id: 'standard-double', name: 'Standard Double', description: 'Premium bedding, a work desk, free Wi-Fi and a private bathroom with a separate sitting area.', rate: 6500, maxAdults: 2, maxChildren: 1, amenities: ['Free Wi-Fi', 'Work desk', 'TV'], totalUnits: 6 },
-          { id: 'twin', name: 'Twin Room', description: 'A comfortable room with a twin bed, free Wi-Fi and daily housekeeping.', rate: 5500, maxAdults: 2, maxChildren: 1, amenities: ['Twin bed', 'Free Wi-Fi'], totalUnits: 4 }
-        ];
-        const POLICY = { cancellation: 'PLACEHOLDER POLICY. Free cancellation up to 48 hours before check-in. Later cancellations are charged the first night. Replace this text with the hotel-approved policy from the admin page.' };
-        const KEY = 'rc_mock_store';
-        const wait = () => new Promise(r => setTimeout(r, 300));
-        const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } };
-        const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) { /* storage unavailable */ } };
-        const store = () => { const s = load(); s.bookings = s.bookings || {}; s.idem = s.idem || {}; return s; };
-        const room = id => ROOMS.find(r => r.id === id);
-        const publicRoom = r => ({ id: r.id, name: r.name, description: r.description, rate: r.rate, maxAdults: r.maxAdults, maxChildren: r.maxChildren, amenities: r.amenities });
-        const nightsList = (a, b) => Array.from({ length: nightsBetween(a, b) }, (_, i) => addDays(a, i));
+      let CFG = null;          // hotel, rules, countries, arrivalSlots, dietaryOptions, requestOptions, paymentMethods, csrfToken
+      let ROOMS = [];          // from backend
+      let POLICY = null;       // { title, body }
 
-        function stayErrors(b) {
-          const e = {};
-          if (!ISO.test(b.checkIn || '') || b.checkIn < earliestCheckIn()) e.checkin = 'Check-in date is not available.';
-          else if (!ISO.test(b.checkOut || '') || b.checkOut <= b.checkIn) e.checkout = 'Check-out must be after check-in.';
-          else if (nightsBetween(b.checkIn, b.checkOut) > C.booking.maxNights) e.checkout = 'Stay is too long.';
-          if (!room(b.roomId)) e.room = 'Unknown room type.';
-          if (!Number.isInteger(b.rooms) || b.rooms < 1 || b.rooms > C.booking.maxRooms) e.rooms = 'Invalid number of rooms.';
-          return e;
-        }
-
-        function unitsLeft(roomId, ci, co) {
-          const r = room(roomId);
-          const live = Object.values(store().bookings).filter(bk => bk.roomId === roomId && bk.status !== 'cancelled');
-          let min = r.totalUnits;
-          for (const night of nightsList(ci, co)) {
-            let used = 0;
-            for (const bk of live) if (bk.checkIn <= night && night < bk.checkOut) used += bk.rooms;
-            min = Math.min(min, r.totalUnits - used);
-          }
-          return Math.max(0, min);
-        }
-
-        function priceFor(b) {
-          const r = room(b.roomId);
-          const nights = nightsBetween(b.checkIn, b.checkOut);
-          const taxes = []; // the server adds taxes and levies here
-          const subtotal = r.rate * nights * b.rooms;
-          const total = subtotal + taxes.reduce((t, x) => t + x.amount, 0);
-          const dueNow = b.paymentMethod === 'pay_now' ? total
-            : b.paymentMethod === 'pay_deposit' ? Math.round(total * C.booking.depositPercent / 100) : 0;
-          return { currency: C.hotel.currency, nights, rooms: b.rooms, rate: r.rate, subtotal, taxes, total, dueNow, balance: total - dueNow, depositPercent: C.booking.depositPercent };
-        }
-
-        function createBooking(b, idemKey) {
-          const s = store();
-          if (idemKey && s.idem[idemKey] && s.bookings[s.idem[idemKey]]) return s.bookings[s.idem[idemKey]].pub;
-          const errs = stayErrors(b);
-          const r = room(b.roomId);
-          if (r && !errs.checkin && !errs.checkout && !errs.room && !errs.rooms) {
-            if (!Number.isInteger(b.adults) || b.adults < 1 || b.adults > r.maxAdults * b.rooms) errs.adults = `This room allows up to ${r.maxAdults * b.rooms} adults.`;
-            if (!Number.isInteger(b.children) || b.children < 0 || b.children > r.maxChildren * b.rooms) errs.children = `This room allows up to ${r.maxChildren * b.rooms} children.`;
-          }
-          if (!b.guest || !b.guest.name || b.guest.name.length < 2) errs.gname = 'Please enter your full name.';
-          if (!b.guest || !EMAIL.test(b.guest.email || '')) errs.gemail = 'Please enter a valid email address.';
-          if (Object.keys(errs).length) throw new ApiError(422, 'Please check the highlighted fields.', errs);
-          if (unitsLeft(b.roomId, b.checkIn, b.checkOut) < b.rooms) throw new ApiError(409, 'Sorry, that room is no longer available for your dates.');
-
-          const price = priceFor(b);
-          const reference = 'RI-' + Math.random().toString(36).slice(2, 6).toUpperCase() + Date.now().toString(36).slice(-4).toUpperCase();
-          const status = b.paymentMethod === 'pay_at_hotel' ? 'request_received'
-            : (C.mock.paymentOutcome === 'paid' ? 'paid' : 'pending_payment');
-          const pub = {
-            reference, status, paymentUrl: null,
-            checkIn: b.checkIn, checkOut: b.checkOut, nights: price.nights,
-            roomName: r.name, rooms: b.rooms, adults: b.adults, children: b.children,
-            total: price.total, dueNow: price.dueNow, balance: price.balance,
-            currency: C.hotel.currency, paymentMethod: b.paymentMethod
-          };
-          // Store only what availability needs. Guest details are not kept in the mock.
-          s.bookings[reference] = { roomId: b.roomId, rooms: b.rooms, checkIn: b.checkIn, checkOut: b.checkOut, status, pub };
-          if (idemKey) s.idem[idemKey] = reference;
-          save(s);
-          return pub;
-        }
-
-        async function handle(method, path, body, headers) {
-          await wait();
-          if (method === 'GET' && path === '/rooms') return ROOMS.map(publicRoom);
-          if (method === 'GET' && path === '/policies') return POLICY;
-
-          if (method === 'POST' && path === '/availability') {
-            const errs = stayErrors(body);
-            if (Object.keys(errs).length) throw new ApiError(422, 'Please check your dates.', errs);
-            const left = unitsLeft(body.roomId, body.checkIn, body.checkOut);
-            return { available: left >= body.rooms, unitsLeft: left, maxRooms: Math.min(left, C.booking.maxRooms) };
-          }
-          if (method === 'POST' && path === '/quote') {
-            const errs = stayErrors(body);
-            if (Object.keys(errs).length) throw new ApiError(422, 'Please check your dates.', errs);
-            return priceFor(body);
-          }
-          if (method === 'POST' && path === '/bookings') return createBooking(body, headers['Idempotency-Key']);
-          if (method === 'GET' && path.startsWith('/bookings/')) {
-            const ref = decodeURIComponent(path.slice('/bookings/'.length));
-            const rec = store().bookings[ref];
-            if (!rec) throw new ApiError(404, 'We could not find that booking.');
-            return rec.pub;
-          }
-          throw new ApiError(404, 'Unknown request.');
-        }
-
-        return { handle };
-      })();
-
-      /* ======================================================================
-         BOOKING UI
-         ====================================================================== */
-      const PAY_LABEL = { pay_now: 'Pay now', pay_deposit: 'Pay deposit', pay_at_hotel: 'Pay at the hotel' };
-      const SUBMIT_LABEL = { pay_now: 'Pay now', pay_deposit: 'Pay deposit', pay_at_hotel: 'Request reservation' };
-      const STATUS_COPY = {
-        confirmed: { eyebrow: 'Booking confirmed', text: b => b.balance > 0 ? `Your room is confirmed. The balance of ${money(b.balance)} is payable at the hotel.` : 'Your room is confirmed.' },
-        paid: { eyebrow: 'Payment received', text: b => b.balance > 0 ? `We have received ${money(b.dueNow)}. The balance of ${money(b.balance)} is payable at the hotel.` : `We have received ${money(b.dueNow)}. Your payment is complete.` },
-        pending_payment: { eyebrow: 'Payment pending', text: b => `We have not yet received your payment of ${money(b.dueNow)}. Your booking is confirmed only once payment succeeds, and we will email you then.` },
-        request_received: { eyebrow: 'Request received', text: () => 'No payment has been taken. Our reservations team will confirm your room and rate by email or phone.' }
-      };
-      // Form field name -> id of its error element
-      const ERRID = { stay: 'stay-err', room: 'room-err', checkin: 'checkin-err', checkout: 'checkout-err', guests: 'guests-err', arrival: 'arrival-err', arrivalDetails: 'arrival-details-err', gname: 'gname-err', gemail: 'gemail-err', phone: 'phone-err', dietaryOther: 'dietary-other-err', agree: 'agree-err', privacy: 'privacy-err', form: 'form-err' };
-      // Form field name -> element to focus
-      const FOCUS = { stay: 'checkin', room: 'room-list', checkin: 'checkin', checkout: 'checkout', guests: 'adults-inc', arrival: 'arrival', arrivalDetails: 'arrival-details', gname: 'gname', gemail: 'gemail', phone: 'phone', dietaryOther: 'dietary-other', agree: 'agree', privacy: 'privacy', form: 'form-err' };
-      // Server or validation field name -> form field name
-      const NORMAL = { rooms: 'stay', adults: 'guests', children: 'guests', room: 'room' };
-      const STEP_OF = { stay: 1, room: 1, checkin: 1, checkout: 1, guests: 2, arrival: 2, arrivalDetails: 2, gname: 3, gemail: 3, phone: 3, dietaryOther: 3, agree: 4, privacy: 4, form: 4 };
-
-      const s = {
+      const S = {
         step: 1,
-        catalog: [], policy: null,
-        checkIn: '', checkOut: '', roomId: '', rooms: 1,
-        adults: 2, children: 0,
-        arrival: '14:00-16:00', arrivalDetails: '', requests: [],
-        name: '', email: '', countryCode: '+254', phone: '',
-        dietary: 'None', dietaryOther: '', notes: '',
-        pay: 'pay_now', agree: false, privacy: false,
-        avail: null, quote: null,
-        submitting: false, idem: null
+        checkIn: '', checkOut: '', roomId: '', roomCount: 1,
+        adults: 1, children: 0,
+        arrival: '', arrivalDetails: '', requests: [],
+        name: '', email: '', countryCode: '', phone: '',
+        dietary: '', dietaryOther: '', notes: '',
+        payment: '', agree: false, privacy: false,
+        avail: null,    // { key, loading } | { key, error } | { key, available, unitsLeft, maxRooms }
+        quote: null,    // { key, ... } | { key, error }
+        submitting: false,
+        idemKey: null
       };
-      let lastBooking = null;
 
-      const currentRoom = () => s.catalog.find(r => r.id === s.roomId) || null;
-      const stayKey = () => `${s.checkIn}|${s.checkOut}|${s.roomId}|${s.rooms}`;
-      const quoteKey = () => `${stayKey()}|${s.pay}`;
-      const nightsNow = () => ISO.test(s.checkIn) && ISO.test(s.checkOut) ? nightsBetween(s.checkIn, s.checkOut) : 0;
+      const stayKey = () => `${S.checkIn}|${S.checkOut}|${S.roomId}|${S.roomCount}`;
+      const quoteKey = () => `${stayKey()}|${S.payment}`;
+      const currentRoom = () => ROOMS.find(r => r.id === S.roomId) || null;
+      const methodOf = code => CFG.paymentMethods.find(m => m.code === code) || null;
+      const nightsNow = () => (ISO.test(S.checkIn) && ISO.test(S.checkOut)) ? nightsBetween(S.checkIn, S.checkOut) : 0;
       const stayShapeOK = () => {
         const n = nightsNow();
-        return n >= 1 && n <= C.booking.maxNights && s.checkIn >= earliestCheckIn() && s.checkIn <= latestCheckIn() && !!s.roomId;
+        return !!S.roomId && n >= 1 && n <= CFG.rules.maxNights && S.checkIn >= earliestCheckIn() && S.checkIn <= latestCheckIn();
       };
-      const quoteFresh = () => !!(s.quote && !s.quote.error && s.quote.key === quoteKey());
-      const availFresh = () => !!(s.avail && s.avail.key === stayKey() && !s.avail.loading);
+      const availFresh = () => !!(S.avail && S.avail.key === stayKey() && !S.avail.loading);
+      const quoteFresh = () => !!(S.quote && !S.quote.error && S.quote.key === quoteKey());
 
       function limits(field) {
         const r = currentRoom();
-        if (field === 'rooms') return [1, C.booking.maxRooms];
-        if (field === 'adults') return [1, r ? r.maxAdults * s.rooms : 1];
-        if (field === 'children') return [0, r ? r.maxChildren * s.rooms : 0];
+        if (field === 'roomCount') return [1, CFG.rules.maxRooms];
+        if (field === 'adults') return [1, r ? r.maxAdults * S.roomCount : 1];
+        if (field === 'children') return [0, r ? r.maxChildren * S.roomCount : 0];
         return [0, 0];
       }
 
-      /* ---------- Reading and syncing the form ---------- */
+      /* ======================================================================
+         READ / WRITE FORM
+         ====================================================================== */
       function readForm() {
-        s.checkIn = $('checkin').value;
-        s.checkOut = $('checkout').value;
-        const room = document.querySelector('input[name="room"]:checked');
-        s.roomId = room ? room.value : s.roomId;
-        s.arrival = $('arrival').value;
-        s.arrivalDetails = $('arrival-details').value.trim();
-        s.requests = $$('input[name="req"]:checked').map(i => i.value);
-        s.name = $('gname').value.trim();
-        s.email = $('gemail').value.trim();
-        s.countryCode = $('country').value;
-        s.phone = $('phone').value.trim();
-        s.dietary = $('dietary').value;
-        s.dietaryOther = $('dietary-other').value.trim();
-        s.notes = $('notes').value.trim();
-        const pay = document.querySelector('input[name="pay"]:checked');
-        s.pay = pay ? pay.value : 'pay_now';
-        s.agree = $('agree').checked;
-        s.privacy = $('privacy').checked;
+        S.checkIn = $('checkin').value;
+        S.checkOut = $('checkout').value;
+        const r = document.querySelector('input[name="room"]:checked');
+        S.roomId = r ? r.value : S.roomId;
+        S.arrival = $('arrival').value;
+        S.arrivalDetails = $('arrival-details').value.trim();
+        S.requests = $$('input[name="req"]:checked').map(i => i.value);
+        S.name = $('gname').value.trim();
+        S.email = $('gemail').value.trim();
+        S.countryCode = $('country').value;
+        S.phone = $('phone').value.trim();
+        S.dietary = $('dietary').value;
+        S.dietaryOther = $('dietary-other').value.trim();
+        S.notes = $('notes').value.trim();
+        const p = document.querySelector('input[name="pay"]:checked');
+        S.payment = p ? p.value : S.payment;
+        S.agree = $('agree').checked;
+        S.privacy = $('privacy').checked;
       }
 
       function syncLimits() {
-        s.rooms = clamp(s.rooms, 1, C.booking.maxRooms);
-        const [aLo, aHi] = limits('adults'); s.adults = clamp(s.adults, aLo, aHi);
-        const [cLo, cHi] = limits('children'); s.children = clamp(s.children, cLo, cHi);
-        for (const f of ['rooms', 'adults', 'children']) {
-          $(f + '-out').textContent = s[f];
+        S.roomCount = clamp(S.roomCount, ...limits('roomCount'));
+        S.adults = clamp(S.adults, ...limits('adults'));
+        S.children = clamp(S.children, ...limits('children'));
+        for (const f of ['roomCount', 'adults', 'children']) {
           const [lo, hi] = limits(f);
-          $$(`button[data-field="${f}"][data-delta="-1"]`).forEach(b => { b.disabled = s[f] <= lo; });
-          $$(`button[data-field="${f}"][data-delta="1"]`).forEach(b => { b.disabled = s[f] >= hi; });
+          $(f + '-out').textContent = S[f];
+          $$(`button[data-field="${f}"][data-delta="-1"]`).forEach(b => { b.disabled = S[f] <= lo; });
+          $$(`button[data-field="${f}"][data-delta="1"]`).forEach(b => { b.disabled = S[f] >= hi; });
         }
         const r = currentRoom();
         $('guest-limit').textContent = r
-          ? `${r.name} sleeps up to ${plural(r.maxAdults * s.rooms, 'adult')}${r.maxChildren ? ` and ${plural(r.maxChildren * s.rooms, 'child')}` : ''} across ${plural(s.rooms, 'room')}.`
+          ? `${r.name}: up to ${plural(r.maxAdults * S.roomCount, 'adult')}${r.maxChildren ? ` and ${plural(r.maxChildren * S.roomCount, 'child')}` : ''} in ${plural(S.roomCount, 'room')}.`
           : '';
       }
 
-      function syncDateInputs() {
+      function syncDateBounds() {
         const earliest = earliestCheckIn();
         $('checkin').min = earliest;
         $('checkin').max = latestCheckIn();
-        const base = ISO.test(s.checkIn) && s.checkIn >= earliest ? s.checkIn : earliest;
+        const base = (ISO.test(S.checkIn) && S.checkIn >= earliest) ? S.checkIn : earliest;
         $('checkout').min = addDays(base, 1);
-        $('checkout').max = ISO.test(s.checkIn) ? addDays(s.checkIn, C.booking.maxNights) : '';
+        $('checkout').max = ISO.test(S.checkIn) ? addDays(S.checkIn, CFG.rules.maxNights) : '';
       }
 
       function syncConditional() {
-        $('arrival-details-wrap').hidden = s.arrival !== 'after-21:00';
-        $('dietary-other-wrap').hidden = s.dietary !== 'Other';
+        const slot = CFG.arrivalSlots.find(a => a.value === S.arrival);
+        const needs = !!(slot && slot.requiresDetails);
+        $('arrival-details-wrap').hidden = !needs;
+        if (needs) $('arrival-details-label').textContent = slot.detailsLabel || 'Details';
+        const diet = CFG.dietaryOptions.find(d => d.value === S.dietary);
+        const dNeeds = !!(diet && diet.requiresDetails);
+        $('dietary-other-wrap').hidden = !dNeeds;
+        if (dNeeds) $('dietary-other-label').textContent = diet.detailsLabel || 'Please describe';
+      }
+
+      function syncUrl() {
+        // Dates and room only. No personal data in the URL.
+        const q = new URLSearchParams();
+        if (ISO.test(S.checkIn)) q.set('in', S.checkIn);
+        if (ISO.test(S.checkOut)) q.set('out', S.checkOut);
+        if (S.roomId) q.set('room', S.roomId);
+        if (S.roomCount > 1) q.set('rooms', String(S.roomCount));
+        const qs = q.toString();
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
       }
 
       function refresh() {
         readForm();
         syncLimits();
-        syncDateInputs();
+        syncDateBounds();
         syncConditional();
+        syncUrl();
         if (stayShapeOK()) {
-          debounce('avail', checkAvailability);
-          debounce('quote', fetchQuote);
+          scheduleAvailability();
+          scheduleQuote();
         } else {
-          lastAvailKey = ''; lastQuoteKey = '';
-          s.avail = null; s.quote = null;
+          cancelRequests();
+          S.avail = null;
+          S.quote = null;
         }
-        renderAvail();
+        renderAvailability();
         renderSummary();
         renderReview();
-        renderPay();
+        renderPayment();
       }
 
+      /* ======================================================================
+         AVAILABILITY AND QUOTES (server decides both; stale requests cancelled)
+         ====================================================================== */
       const timers = {};
-      function debounce(name, fn, ms = 300) { clearTimeout(timers[name]); timers[name] = setTimeout(fn, ms); }
+      const debounce = (name, fn, ms = 250) => { clearTimeout(timers[name]); timers[name] = setTimeout(fn, ms); };
+      let availCtrl = null, quoteCtrl = null, lastAvailKey = '', lastQuoteKey = '';
 
-      /* ---------- Availability and quotes (server is the source of truth) ---------- */
-      let availSeq = 0, lastAvailKey = '';
+      function cancelRequests() {
+        if (availCtrl) availCtrl.abort();
+        if (quoteCtrl) quoteCtrl.abort();
+        lastAvailKey = ''; lastQuoteKey = '';
+      }
+
+      function scheduleAvailability() { debounce('avail', checkAvailability); }
+      function scheduleQuote() { debounce('quote', fetchQuote); }
+
       async function checkAvailability() {
         const key = stayKey();
-        if (key === lastAvailKey) return;
+        if (key === lastAvailKey && S.avail && S.avail.key === key) return;
         lastAvailKey = key;
-        const seq = ++availSeq;
-        s.avail = { key, loading: true };
-        renderAvail();
+        if (availCtrl) availCtrl.abort();
+        availCtrl = new AbortController();
+        S.avail = { key, loading: true };
+        renderAvailability();
         try {
-          const res = await API.availability({ checkIn: s.checkIn, checkOut: s.checkOut, roomId: s.roomId, rooms: s.rooms });
-          if (seq !== availSeq) return;
-          s.avail = { key, ...res };
+          const res = await api('POST', '/booking/availability', {
+            body: { checkIn: S.checkIn, checkOut: S.checkOut, roomId: S.roomId, rooms: S.roomCount },
+            signal: availCtrl.signal
+          });
+          S.avail = { key, ...res };
         } catch (err) {
-          if (seq !== availSeq) return;
-          s.avail = { key, error: err.message || 'We could not check availability. Please try again.' };
+          if (isAbort(err)) return;
+          S.avail = { key, error: err.message };
         }
-        renderAvail();
+        renderAvailability();
+        renderSummary();
       }
 
-      let quoteSeq = 0, lastQuoteKey = '';
       async function fetchQuote() {
         const key = quoteKey();
-        if (key === lastQuoteKey) return;
+        if (key === lastQuoteKey && S.quote && S.quote.key === key) return;
         lastQuoteKey = key;
-        const seq = ++quoteSeq;
+        if (quoteCtrl) quoteCtrl.abort();
+        quoteCtrl = new AbortController();
         try {
-          const q = await API.quote({ checkIn: s.checkIn, checkOut: s.checkOut, roomId: s.roomId, rooms: s.rooms, paymentMethod: s.pay });
-          if (seq !== quoteSeq) return;
-          s.quote = { key, ...q };
+          const q = await api('POST', '/booking/quote', {
+            body: { checkIn: S.checkIn, checkOut: S.checkOut, roomId: S.roomId, rooms: S.roomCount, paymentMethod: S.payment },
+            signal: quoteCtrl.signal
+          });
+          S.quote = { key, ...q };
         } catch (err) {
-          if (seq !== quoteSeq) return;
-          s.quote = { key, error: err.message || 'Pricing is unavailable right now.' };
+          if (isAbort(err)) return;
+          S.quote = { key, error: err.message };
         }
         renderSummary();
-        renderPay();
+        renderPayment();
       }
 
-      /* ---------- Validation ---------- */
+      /* ======================================================================
+         VALIDATION (fast feedback only; the server validates everything again)
+         ====================================================================== */
       function validateStep(n) {
         const e = {};
         if (n === 1) {
-          if (!ISO.test(s.checkIn)) e.checkin = 'Please choose a check-in date.';
-          else if (s.checkIn < earliestCheckIn()) e.checkin = `Check-in is available from ${fmtDate(earliestCheckIn())}. Same-day check-in closes at ${C.booking.sameDayCutoffHour}:00.`;
-          else if (s.checkIn > latestCheckIn()) e.checkin = `Bookings open up to ${C.booking.maxAdvanceDays} days ahead.`;
-          if (!ISO.test(s.checkOut)) e.checkout = 'Please choose a check-out date.';
-          else if (s.checkOut <= s.checkIn) e.checkout = 'Check-out must be after check-in.';
-          else if (nightsNow() > C.booking.maxNights) e.checkout = `Stays can be up to ${C.booking.maxNights} nights. For longer stays, please call us.`;
-          if (!s.roomId) e.room = 'Please choose a room type.';
+          if (!ISO.test(S.checkIn)) e.checkin = 'Choose a check-in date.';
+          else if (S.checkIn < earliestCheckIn()) e.checkin = `Earliest check-in is ${fmtDate(earliestCheckIn())}.`;
+          else if (S.checkIn > latestCheckIn()) e.checkin = `Bookings open up to ${plural(CFG.rules.maxAdvanceDays, 'day')} ahead.`;
+          if (!ISO.test(S.checkOut)) e.checkout = 'Choose a check-out date.';
+          else if (S.checkOut <= S.checkIn) e.checkout = 'Check-out must be after check-in.';
+          else if (nightsNow() > CFG.rules.maxNights) e.checkout = `Stays can be up to ${plural(CFG.rules.maxNights, 'night')}.`;
+          if (!S.roomId) e.room = 'Choose a room type.';
           if (!e.checkin && !e.checkout && !e.room) {
-            if (!availFresh() || s.avail.loading) e.stay = 'Still checking availability. Please try again in a moment.';
-            else if (s.avail.error) e.stay = s.avail.error;
-            else if (!s.avail.available) e.stay = `Not enough rooms are free for these dates.${s.avail.unitsLeft ? ` ${plural(s.avail.unitsLeft, 'room')} left.` : ''} Try fewer rooms or other dates.`;
+            if (!S.avail || S.avail.key !== stayKey() || S.avail.loading) e.stay = 'Still checking availability. Please wait a moment.';
+            else if (S.avail.error) e.stay = S.avail.error;
+            else if (!S.avail.available) e.stay = `Not enough rooms are free for these dates.${S.avail.unitsLeft ? ` ${plural(S.avail.unitsLeft, 'room')} left.` : ''}`;
           }
         }
         if (n === 2) {
           const r = currentRoom();
-          if (r && (s.adults < 1 || s.adults > r.maxAdults * s.rooms)) e.guests = 'Please check the number of adults for this room.';
-          if (r && (s.children < 0 || s.children > r.maxChildren * s.rooms)) e.guests = 'Please check the number of children for this room.';
-          if (s.arrival === 'after-21:00' && s.arrivalDetails.length < 3) e.arrivalDetails = 'Please tell us roughly when you will arrive.';
+          if (r && (S.adults < 1 || S.adults > r.maxAdults * S.roomCount)) e.guests = 'Check the number of adults for this room.';
+          else if (r && (S.children < 0 || S.children > r.maxChildren * S.roomCount)) e.guests = 'Check the number of children for this room.';
+          const slot = CFG.arrivalSlots.find(a => a.value === S.arrival);
+          if (!slot) e.arrival = 'Choose an arrival time.';
+          else if (slot.requiresDetails && S.arrivalDetails.length < 2) e.arrivalDetails = `Please complete: ${slot.detailsLabel || 'details'}.`;
         }
         if (n === 3) {
-          if (s.name.length < 2) e.gname = 'Please enter your full name.';
-          if (!EMAIL.test(s.email)) e.gemail = 'Please enter a valid email address.';
+          if (S.name.length < 2) e.gname = 'Enter your full name.';
+          if (!EMAIL.test(S.email)) e.gemail = 'Enter a valid email address.';
           const opt = $('country').selectedOptions[0];
-          const digits = s.phone.replace(/\D/g, '');
+          const digits = S.phone.replace(/\D/g, '');
           const min = Number(opt.dataset.min), max = Number(opt.dataset.max);
-          if (digits.length < min || digits.length > max) e.phone = `Please enter a ${min === max ? min : `${min} to ${max}`}-digit mobile number.`;
-          if (s.dietary === 'Other' && !s.dietaryOther) e.dietaryOther = 'Please describe your dietary requirement.';
+          if (digits.length < min || digits.length > max) e.phone = min === max ? `Enter a ${min}-digit mobile number.` : `Enter between ${min} and ${max} digits.`;
+          const diet = CFG.dietaryOptions.find(d => d.value === S.dietary);
+          if (diet && diet.requiresDetails && !S.dietaryOther) e.dietaryOther = `Please complete: ${diet.detailsLabel || 'details'}.`;
         }
         if (n === 4) {
-          if (!s.agree) e.agree = 'Please tick the box to confirm the cancellation policy.';
-          if (!s.privacy) e.privacy = 'Please agree to the privacy notice to continue.';
-          if (!quoteFresh()) e.form = (s.quote && s.quote.error) || 'Pricing is still loading. Please wait a moment.';
+          if (!S.agree) e.agree = 'Confirm that you have read the cancellation policy.';
+          if (!S.privacy) e.privacy = 'Agree to the privacy notice to continue.';
+          if (!quoteFresh()) e.form = (S.quote && S.quote.error) || 'Pricing is still loading. Please wait a moment.';
         }
         return e;
       }
+
+      // Server field name -> form field name
+      const SERVER_FIELD = {
+        checkIn: 'checkin', checkOut: 'checkout', roomId: 'room', rooms: 'stay',
+        adults: 'guests', children: 'guests', arrival: 'arrival', 'arrival.details': 'arrivalDetails',
+        'guest.name': 'gname', 'guest.email': 'gemail', 'guest.phone.number': 'phone',
+        'dietary.other': 'dietaryOther', 'consents.terms': 'agree', 'consents.privacy': 'privacy'
+      };
+      const FIELD_STEP = { stay: 1, room: 1, checkin: 1, checkout: 1, guests: 2, arrival: 2, arrivalDetails: 2, gname: 3, gemail: 3, phone: 3, dietaryOther: 3, agree: 4, privacy: 4, form: 4 };
+      const FIELD_ERR = { checkin: 'checkin-err', checkout: 'checkout-err', room: 'room-err', stay: 'stay-err', guests: 'guests-err', arrival: 'arrival-err', arrivalDetails: 'arrival-details-err', gname: 'gname-err', gemail: 'gemail-err', phone: 'phone-err', dietaryOther: 'dietary-other-err', agree: 'agree-err', privacy: 'privacy-err', form: 'form-err' };
+      const FIELD_FOCUS = { checkin: 'checkin', checkout: 'checkout', room: 'room-list', stay: 'checkin', guests: 'adults-inc', arrival: 'arrival', arrivalDetails: 'arrival-details', gname: 'gname', gemail: 'gemail', phone: 'phone', dietaryOther: 'dietary-other', agree: 'agree', privacy: 'privacy', form: 'form-err' };
 
       function clearErrors() {
         $$('.err').forEach(el => { el.textContent = ''; });
         $$('[aria-invalid="true"]').forEach(el => el.setAttribute('aria-invalid', 'false'));
       }
 
-      function setErrors(errs) {
+      function showErrors(errs) {
         clearErrors();
-        const keys = Object.keys(errs);
-        for (const k of keys) {
-          const field = NORMAL[k] || k;
-          const id = ERRID[field];
-          if (id && $(id)) $(id).textContent = errs[k];
-          const input = $(FOCUS[field]);
-          if (input && input.tagName && input.tagName !== 'P' && input.getAttribute) input.setAttribute('aria-invalid', 'true');
+        const fields = [];
+        for (const [k, msg] of Object.entries(errs)) {
+          const field = SERVER_FIELD[k] || (FIELD_ERR[k] ? k : 'form');
+          const errEl = $(FIELD_ERR[field]);
+          if (errEl) errEl.textContent = msg;
+          const input = $(FIELD_FOCUS[field]);
+          if (input && input.matches && input.matches('input, select, textarea')) input.setAttribute('aria-invalid', 'true');
+          if (!fields.includes(field)) fields.push(field);
         }
-        return keys.map(k => NORMAL[k] || k);
+        return fields;
       }
 
-      function focusFirst(fields) {
-        const field = fields[0];
-        if (!field) return;
-        const el = $(FOCUS[field]);
+      function focusField(field) {
+        const el = $(FIELD_FOCUS[field]);
         if (!el) return;
         const target = el.matches('input, select, textarea, button, [tabindex]') ? el : (el.querySelector('input') || el);
         target.focus();
       }
 
-      /* ---------- Steps ---------- */
-      function showStep(n, scroll = true) {
-        s.step = n;
+      function firstInvalidStep() {
+        for (const n of [1, 2, 3, 4]) {
+          const errs = validateStep(n);
+          if (Object.keys(errs).length) return { step: n, errs };
+        }
+        return null;
+      }
+
+      /* ======================================================================
+         STEPS
+         ====================================================================== */
+      function showStep(n, moveFocus = true) {
+        S.step = n;
         $$('.bk-step').forEach(p => { p.hidden = Number(p.dataset.step) !== n; });
         $$('.bk-steps li').forEach(li => {
           const i = Number(li.dataset.step);
@@ -980,104 +870,147 @@
           if (i === n) btn.setAttribute('aria-current', 'step'); else btn.removeAttribute('aria-current');
         });
         $('step-count').textContent = `Step ${n} of 4`;
-        $('step-title').textContent = { 1: 'Choose your dates', 2: 'Guests & arrival', 3: 'Your details', 4: 'Review & pay' }[n];
+        $('step-title').textContent = ['Choose your dates', 'Guests & arrival', 'Your details', 'Review & pay'][n - 1];
         $('back').hidden = n === 1;
         $('next').hidden = n === 4;
         $('next').textContent = n === 3 ? 'Review booking' : 'Continue';
         $('submit').hidden = n !== 4;
-        updateSubmitLabel();
         clearErrors();
-        if (scroll) $('reserve-form').closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        renderSubmitLabel();
+        if (moveFocus) {
+          $('step-title').focus({ preventScroll: false });
+          $('booking-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       }
 
-      function goNext() {
+      function next() {
         readForm();
-        const errs = validateStep(s.step);
+        const errs = validateStep(S.step);
         if (Object.keys(errs).length) {
-          const fields = setErrors(errs);
-          focusFirst(fields);
+          const fields = showErrors(errs);
+          focusField(fields[0]);
           return;
         }
-        showStep(s.step + 1);
+        showStep(S.step + 1);
       }
 
-      function updateSubmitLabel() {
-        if (!s.submitting) $('submit').textContent = SUBMIT_LABEL[s.pay] || 'Pay now';
-      }
-
-      /* ---------- Rendering ---------- */
-      function renderRooms() {
+      /* ======================================================================
+         RENDERING
+         ====================================================================== */
+      function renderRoomCards() {
         const list = $('room-list');
-        if (!s.catalog.length) {
-          list.innerHTML = '<p class="bk-note">Rooms are unavailable right now. Please call the front desk.</p>';
+        if (!ROOMS.length) {
+          list.innerHTML = '<p class="bk-note">No room types are available to book online at the moment.</p>';
           return;
         }
-        list.innerHTML = s.catalog.map(r => `
+        list.innerHTML = ROOMS.map(r => `
           <label class="bk-room">
-            <input type="radio" name="room" id="room-${esc(r.id)}" value="${esc(r.id)}" ${r.id === s.roomId ? 'checked' : ''}>
+            <input type="radio" name="room" value="${esc(r.id)}" ${r.id === S.roomId ? 'checked' : ''}>
             <span class="bk-room-body">
               <strong>${esc(r.name)}</strong>
               <span>${esc(r.description)}</span>
-              <em>${(r.amenities || []).map(esc).join(' &middot; ')}</em>
-              <span class="rate">${money(r.rate)} / night &middot; up to ${plural(r.maxAdults, 'adult')}${r.maxChildren ? ` + ${plural(r.maxChildren, 'child')}` : ''}</span>
+              ${r.amenities && r.amenities.length ? `<em>${r.amenities.map(esc).join(' &middot; ')}</em>` : ''}
+              <span class="rate">${money(r.rate)} per night &middot; up to ${plural(r.maxAdults, 'adult')}${r.maxChildren ? ` and ${plural(r.maxChildren, 'child')}` : ''}</span>
             </span>
           </label>`).join('');
       }
 
-      function renderAvail() {
+      function renderSetupForms() {
+        const P = CFG;
+        $('presets').innerHTML = P.stayPresets.map(p => `<button type="button" class="bk-chip" data-nights="${Number(p.nights)}">${esc(p.label)}</button>`).join('');
+        $('country').innerHTML = P.countries.map(c =>
+          `<option value="${esc(c.code)}" data-min="${Number(c.digits.min)}" data-max="${Number(c.digits.max)}">${esc(c.name)} (${esc(c.code)})</option>`).join('');
+        $('arrival').innerHTML = P.arrivalSlots.map(a => `<option value="${esc(a.value)}">${esc(a.label)}</option>`).join('');
+        $('dietary').innerHTML = P.dietaryOptions.map(d => `<option value="${esc(d.value)}">${esc(d.label)}</option>`).join('');
+        $('requests').innerHTML = P.requestOptions.map(o =>
+          `<label class="bk-opt"><input type="checkbox" name="req" value="${esc(o.value)}"><span>${esc(o.label)}</span></label>`).join('');
+        $('requests-note').textContent = P.requestsNote || '';
+        $('payment-options').innerHTML = P.paymentMethods.map(m => `
+          <label class="bk-opt radio">
+            <input type="radio" name="pay" value="${esc(m.code)}">
+            <span>${esc(m.label)}${m.description ? `<small>${esc(m.description)}</small>` : ''}</span>
+          </label>`).join('');
+        $('included').innerHTML = (P.hotel.included || []).map(i => `<li>${esc(i)}</li>`).join('');
+        $('hotel-phone-link').href = 'tel:' + String(P.hotel.phone || '').replace(/\s+/g, '');
+        $('hotel-phone-link').textContent = P.hotel.phone ? `Call ${P.hotel.phone}` : 'Call the front desk';
+        $('confirm-call').href = P.hotel.phone ? 'tel:' + String(P.hotel.phone).replace(/\s+/g, '') : 'contact.html';
+        $('adults-hint').textContent = P.adultsHint || '';
+        $('children-hint').textContent = P.childrenHint || '';
+      }
+
+      function renderDefaults() {
+        S.countryCode = CFG.countries[0] ? CFG.countries[0].code : '';
+        $('country').value = S.countryCode;
+        S.arrival = CFG.arrivalSlots[0] ? CFG.arrivalSlots[0].value : '';
+        $('arrival').value = S.arrival;
+        S.dietary = CFG.dietaryOptions[0] ? CFG.dietaryOptions[0].value : '';
+        S.payment = CFG.paymentMethods[0] ? CFG.paymentMethods[0].code : '';
+        const pm = document.querySelector(`input[name="pay"][value="${CSS.escape(S.payment)}"]`);
+        if (pm) pm.checked = true;
+      }
+
+      function renderAvailability() {
         const el = $('stay-msg');
         let text = '', cls = '';
         if (!stayShapeOK()) text = 'Choose your dates to see availability.';
-        else if (!s.avail || s.avail.key !== stayKey() || s.avail.loading) text = 'Checking availability\u2026';
-        else if (s.avail.error) { text = s.avail.error; cls = 'err'; }
-        else if (s.avail.available) { text = s.rooms === 1 ? 'Your room is available for these dates.' : `${plural(s.rooms, 'room')} available for these dates.`; cls = 'ok'; }
-        else { text = `Not enough rooms are free for these dates.${s.avail.unitsLeft ? ` ${plural(s.avail.unitsLeft, 'room')} left.` : ''}`; cls = 'err'; }
+        else if (!S.avail || S.avail.key !== stayKey() || S.avail.loading) text = 'Checking availability\u2026';
+        else if (S.avail.error) { text = S.avail.error; cls = 'err'; }
+        else if (S.avail.available) { text = S.roomCount === 1 ? 'Your room is available for these dates.' : `${plural(S.roomCount, 'room')} available for these dates.`; cls = 'ok'; }
+        else { text = `Not enough rooms are free for these dates.${S.avail.unitsLeft ? ` ${plural(S.avail.unitsLeft, 'room')} left.` : ''}`; cls = 'err'; }
         el.textContent = text;
         el.className = 'stay-msg' + (cls ? ' ' + cls : '');
-        const nights = nightsNow();
-        $('nights-note').textContent = nights > 0 && ISO.test(s.checkOut)
-          ? `${plural(nights, 'night')} \u00b7 check-out ${fmtDate(s.checkOut)}`
-          : 'Select your dates to see your stay length.';
+        const n = nightsNow();
+        $('nights-note').textContent = n > 0 ? `${plural(n, 'night')} \u00b7 check-out ${fmtDate(S.checkOut)}` : 'Select your dates to see your stay length.';
+        // Reflect sold-out room types when the current check shows zero
+        $$('.bk-room').forEach(lbl => {
+          const input = lbl.querySelector('input');
+          lbl.classList.toggle('sold-out', !!(input.checked && S.avail && S.avail.key === stayKey() && !S.avail.loading && !S.avail.available));
+        });
       }
 
       function renderSummary() {
-        const ok = stayShapeOK();
-        const nights = nightsNow();
         const r = currentRoom();
-        const q = quoteFresh() ? s.quote : null;
-        $('sum-in').textContent = ISO.test(s.checkIn) ? fmtDate(s.checkIn) : 'Not set';
-        $('sum-out').textContent = ISO.test(s.checkOut) ? fmtDate(s.checkOut) : 'Not set';
-        $('sum-nights').textContent = nights > 0 ? plural(nights, 'night') : '\u2014';
-        $('sum-room').textContent = r ? `${s.rooms} \u00d7 ${r.name}` : '\u2014';
-        $('sum-guests').textContent = `${plural(s.adults, 'adult')}${s.children ? `, ${plural(s.children, 'child')}` : ''}`;
-        $('sum-arrival').textContent = $('arrival').selectedOptions[0].textContent;
-        $('sum-pay').textContent = PAY_LABEL[s.pay];
-        if (!ok) $('sum-total').textContent = '\u2014';
+        const n = nightsNow();
+        const q = quoteFresh() ? S.quote : null;
+        $('sum-in').textContent = ISO.test(S.checkIn) ? fmtDate(S.checkIn) : 'Not set';
+        $('sum-out').textContent = ISO.test(S.checkOut) ? fmtDate(S.checkOut) : 'Not set';
+        $('sum-nights').textContent = n > 0 ? plural(n, 'night') : '\u2014';
+        $('sum-room').textContent = r ? `${S.roomCount} \u00d7 ${r.name}` : '\u2014';
+        $('sum-guests').textContent = `${plural(S.adults, 'adult')}${S.children ? `, ${plural(S.children, 'child')}` : ''}`;
+        const slot = $('arrival').selectedOptions[0];
+        $('sum-arrival').textContent = slot ? slot.textContent : '\u2014';
+        const m = methodOf(S.payment);
+        $('sum-pay').textContent = m ? m.label : '\u2014';
+        if (!stayShapeOK()) $('sum-total').textContent = '\u2014';
         else if (q) $('sum-total').textContent = money(q.total);
-        else if (s.quote && s.quote.error) $('sum-total').textContent = 'Unavailable';
+        else if (S.quote && S.quote.error) $('sum-total').textContent = 'Unavailable';
         else $('sum-total').textContent = 'Calculating\u2026';
       }
 
       function renderReview() {
         const r = currentRoom();
-        const nights = nightsNow();
-        $('rev-stay').textContent = nights > 0 ? `${fmtDate(s.checkIn)} to ${fmtDate(s.checkOut)} \u00b7 ${plural(nights, 'night')}` : 'Dates not set';
-        $('rev-rooms').textContent = r ? `${plural(s.rooms, 'room')} \u00b7 ${r.name} \u00b7 ${money(r.rate)} / night` : 'Room not set';
-        $('rev-guests').textContent = `${plural(s.adults, 'adult')}${s.children ? `, ${plural(s.children, 'child')}` : ''}`;
-        $('rev-arrival').textContent = `Arriving ${$('arrival').selectedOptions[0].textContent}${s.arrivalDetails ? ` \u00b7 ${s.arrivalDetails}` : ''}`;
-        $('rev-requests').textContent = s.requests.length ? s.requests.join(' \u00b7 ') : 'No special requests';
-        $('rev-contact').textContent = `${s.name || '\u2014'} \u00b7 ${s.email || '\u2014'} \u00b7 ${s.countryCode} ${s.phone || '\u2014'}`;
-        $('rev-dietary').textContent = s.dietary === 'Other' ? `Dietary: ${s.dietaryOther || 'Other'}` : `Dietary: ${s.dietary}`;
+        const n = nightsNow();
+        $('rev-stay').textContent = n > 0 ? `${fmtDate(S.checkIn)} to ${fmtDate(S.checkOut)} \u00b7 ${plural(n, 'night')}` : 'Dates not set';
+        $('rev-rooms').textContent = r ? `${plural(S.roomCount, 'room')} \u00b7 ${r.name} \u00b7 ${money(r.rate)} per night` : 'Room not set';
+        $('rev-guests').textContent = `${plural(S.adults, 'adult')}${S.children ? `, ${plural(S.children, 'child')}` : ''}`;
+        const slot = CFG.arrivalSlots.find(a => a.value === S.arrival);
+        $('rev-arrival').textContent = slot ? `Arriving ${slot.label}${S.arrivalDetails ? ` \u00b7 ${S.arrivalDetails}` : ''}` : '';
+        $('rev-requests').textContent = S.requests.length ? S.requests.join(' \u00b7 ') : '';
+        $('rev-contact').textContent = `${S.name || '\u2014'} \u00b7 ${S.email || '\u2014'} \u00b7 ${S.countryCode} ${S.phone || '\u2014'}`;
+        const diet = CFG.dietaryOptions.find(d => d.value === S.dietary);
+        $('rev-dietary').textContent = diet ? `Dietary: ${S.dietaryOther ? `${diet.label}, ${S.dietaryOther}` : diet.label}` : '';
       }
 
-      function renderPay() {
-        const q = quoteFresh() ? s.quote : null;
-        const pct = q ? q.depositPercent : C.booking.depositPercent;
-        $('pay-tag').textContent = PAY_LABEL[s.pay];
+      function renderPayment() {
+        const q = quoteFresh() ? S.quote : null;
+        const m = methodOf(S.payment);
+        $('pay-tag').textContent = m ? m.label : '';
+        $('pay-note').textContent = m && m.description ? m.description : '';
+        $('pay-detail').textContent = m && m.detail ? m.detail : '';
         $('pay-subtotal').textContent = q ? money(q.subtotal) : '\u2014';
         const taxBox = $('pay-taxes');
         taxBox.replaceChildren();
-        if (q) for (const t of q.taxes) {
+        if (q) for (const t of q.taxes || []) {
           const row = document.createElement('div');
           row.className = 'pay-line';
           const l = document.createElement('span'); l.textContent = t.label;
@@ -1085,119 +1018,142 @@
           row.append(l, v);
           taxBox.append(row);
         }
-        $('pay-total').textContent = q ? money(q.total) : (s.quote && s.quote.error ? 'Unavailable' : '\u2014');
-        $('pay-due-label').textContent = s.pay === 'pay_deposit' ? `Deposit (${pct}%) due today` : 'Due today';
+        $('pay-total').textContent = q ? money(q.total) : (S.quote && S.quote.error ? 'Unavailable' : '\u2014');
+        $('pay-due-label').textContent = m && m.collects === 'deposit' && q ? `Deposit (${q.depositPercent}%) due today` : 'Due today';
         $('pay-due').textContent = q ? money(q.dueNow) : '\u2014';
         $('pay-balance').textContent = q ? money(q.balance) : '\u2014';
-
-        const notes = {
-          pay_now: ['Your card or M-Pesa will be charged the full amount now.', 'You will be taken to a secure payment page. Your booking is confirmed only after payment succeeds.'],
-          pay_deposit: [`A ${pct}% deposit secures your room. The balance is paid at the hotel.`, 'You will be taken to a secure payment page for the deposit. The balance is payable on arrival.'],
-          pay_at_hotel: ['No payment is taken now. Our team confirms your room and rate.', 'Your reservation is held as a request. The front desk will contact you to confirm.']
-        }[s.pay];
-        $('pay-note').textContent = notes[0];
-        $('pay-detail').textContent = notes[1];
-        updateSubmitLabel();
+        renderSubmitLabel();
       }
 
-      /* ---------- Submit ---------- */
+      function renderSubmitLabel() {
+        if (S.submitting) return;
+        const m = methodOf(S.payment);
+        $('submit').textContent = m ? m.submitLabel : 'Continue';
+      }
+
+      function renderPolicy() {
+        $('policy-title').textContent = POLICY.title || 'Cancellation policy';
+        $('policy-text').textContent = POLICY.body || '';
+      }
+
+      /* ======================================================================
+         SUBMIT
+         ====================================================================== */
       function buildPayload() {
         return {
-          checkIn: s.checkIn,
-          checkOut: s.checkOut,
-          roomId: s.roomId,
-          rooms: s.rooms,
-          adults: s.adults,
-          children: s.children,
-          arrival: { slot: s.arrival, details: s.arrivalDetails },
-          requests: s.requests,
-          guest: { name: s.name, email: s.email, phone: { countryCode: s.countryCode, number: s.phone } },
-          dietary: { type: s.dietary, other: s.dietaryOther },
-          notes: s.notes,
-          paymentMethod: s.pay,
-          consents: { terms: s.agree, privacy: s.privacy }
+          checkIn: S.checkIn,
+          checkOut: S.checkOut,
+          roomId: S.roomId,
+          rooms: S.roomCount,
+          adults: S.adults,
+          children: S.children,
+          arrival: { slot: S.arrival, details: S.arrivalDetails },
+          requests: S.requests,
+          guest: { name: S.name, email: S.email, phone: { countryCode: S.countryCode, number: S.phone } },
+          dietary: { type: S.dietary, other: S.dietaryOther },
+          notes: S.notes,
+          paymentMethod: S.payment,
+          consents: { terms: S.agree, privacy: S.privacy }
         };
       }
 
-      function newKey() {
-        return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      }
+      const newKey = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
       function setBusy(on) {
         $('submit').disabled = on;
-        $('submit').textContent = on ? 'Processing\u2026' : (SUBMIT_LABEL[s.pay] || 'Pay now');
+        $('submit').setAttribute('aria-busy', on ? 'true' : 'false');
+        if (on) $('submit').textContent = 'Processing\u2026';
+        else renderSubmitLabel();
       }
 
-      async function submitBooking(e) {
+      async function submit(e) {
         e.preventDefault();
-        if (s.step < 4) { goNext(); return; }
-        if (s.submitting) return;
+        if (S.step < 4) { next(); return; }
+        if (S.submitting) return;
         readForm();
 
-        for (const n of [1, 2, 3, 4]) {
-          const errs = validateStep(n);
-          if (Object.keys(errs).length) {
-            showStep(n);
-            const fields = setErrors(errs);
-            focusFirst(fields);
-            return;
-          }
+        const bad = firstInvalidStep();
+        if (bad) {
+          showStep(bad.step, false);
+          const fields = showErrors(bad.errs);
+          focusField(fields[0]);
+          return;
         }
 
-        s.submitting = true;
+        S.submitting = true;
         setBusy(true);
-        s.idem = s.idem || newKey();
+        S.idemKey = S.idemKey || newKey();
         try {
-          const booking = await API.createBooking(buildPayload(), s.idem);
-          s.idem = null;
-          if (booking.paymentUrl) { window.location.href = booking.paymentUrl; return; }
+          const booking = await api('POST', '/booking/bookings', {
+            body: buildPayload(),
+            headers: { 'Idempotency-Key': S.idemKey },
+            timeoutMs: 30000
+          });
+          S.idemKey = null;
+          if (booking.paymentUrl) { location.assign(booking.paymentUrl); return; }
           showConfirmation(booking);
         } catch (err) {
-          if (err instanceof ApiError) s.idem = null; // a rejected request gets a fresh key next time
+          if (isAbort(err)) return;
+          // Keep the key after network or server failures so a retry cannot double-book.
+          // A definitive rejection (4xx) gets a fresh key once the guest changes something.
+          if (err.status >= 400 && err.status < 500) S.idemKey = null;
           handleSubmitError(err);
         } finally {
-          s.submitting = false;
+          S.submitting = false;
           setBusy(false);
         }
       }
 
       function handleSubmitError(err) {
-        if (err instanceof ApiError && err.status === 409) {
+        if (err.status === 409) {
           lastAvailKey = '';
-          showStep(1);
-          setErrors({ stay: err.message });
-          checkAvailability();
+          S.avail = null;
+          showStep(1, false);
+          showErrors({ stay: err.message || 'That room is no longer available for these dates.' });
+          focusField('stay');
+          refresh();
           return;
         }
-        if (err instanceof ApiError && err.status === 422 && Object.keys(err.errors).length) {
-          const keys = Object.keys(err.errors).map(k => NORMAL[k] || k);
-          const first = Math.min(...keys.map(k => STEP_OF[k] || 4));
-          showStep(first);
-          setErrors(err.errors);
-          focusFirst(keys);
+        if (err.status === 422 && Object.keys(err.errors).length) {
+          const errs = Object.assign({}, err.errors);
+          const step = Math.min(...Object.keys(errs).map(k => FIELD_STEP[SERVER_FIELD[k] || k] || 4));
+          showStep(step, false);
+          const fields = showErrors(errs);
+          focusField(fields[0]);
           return;
         }
-        showStep(4);
-        setErrors({ form: err instanceof ApiError && err.message
-          ? err.message
-          : `We could not confirm your request. Please try again, or call the front desk on ${C.hotel.phone} before paying again.` });
+        showStep(4, false);
+        showErrors({ form: err.message || `We could not confirm your request. Please try again, or contact the hotel before paying again.` });
         $('form-err').focus();
       }
 
-      /* ---------- Confirmation ---------- */
+      /* ======================================================================
+         CONFIRMATION
+         ====================================================================== */
+      const STATUS = {
+        confirmed:        { eyebrow: 'Booking confirmed', text: b => b.balance > 0 ? `Your room is confirmed. The balance of ${money(b.balance)} is payable at the hotel.` : 'Your room is confirmed.' },
+        paid:             { eyebrow: 'Payment received', text: b => b.balance > 0 ? `We have received ${money(b.dueNow)}. The balance of ${money(b.balance)} is payable at the hotel.` : `We have received ${money(b.dueNow)}. Your payment is complete.` },
+        pending_payment:  { eyebrow: 'Payment pending', text: b => `We have not yet received your payment of ${money(b.dueNow)}. Your booking is confirmed once payment succeeds, and we will email you then.` },
+        payment_failed:   { eyebrow: 'Payment not completed', text: () => 'Your payment was not completed and your room is not reserved. Please try again.' },
+        request_received: { eyebrow: 'Request received', text: () => 'No payment has been taken. The reservations team will confirm your room and rate.' }
+      };
+
+      let lastBooking = null;
+
       function showConfirmation(b) {
         lastBooking = b;
-        const copy = STATUS_COPY[b.status] || STATUS_COPY.request_received;
-        const first = s.name ? s.name.split(' ')[0] : '';
+        const copy = STATUS[b.status] || STATUS.request_received;
+        const first = S.name ? S.name.split(' ')[0] : '';
         $('bk-layout').hidden = true;
-        $('page-msg').hidden = true;
+        $('booking-return').hidden = true;
+        $('booking-loading').hidden = true;
         $('confirm-eyebrow').textContent = copy.eyebrow;
         $('confirm-title').textContent = first ? `Thank you, ${first}` : 'Thank you';
         $('confirm-text').textContent = `${plural(b.nights, 'night')} \u00b7 ${plural(b.rooms, 'room')} of ${b.roomName} \u00b7 ${fmtDate(b.checkIn)} to ${fmtDate(b.checkOut)}. ${copy.text(b)}`;
         $('confirm-ref').textContent = b.reference;
         $('bk-confirm').hidden = false;
+        $('bk-confirm').focus({ preventScroll: false });
         $('bk-confirm').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        $('bk-confirm').focus({ preventScroll: true });
       }
 
       function addToCalendar() {
@@ -1212,29 +1168,116 @@
           `DTSTAMP:${stamp}`,
           `DTSTART;VALUE=DATE:${day(b.checkIn)}`,
           `DTEND;VALUE=DATE:${day(b.checkOut)}`,
-          `SUMMARY:Stay at ${C.hotel.name}`,
-          `LOCATION:${C.hotel.address}`,
-          `DESCRIPTION:Reference ${b.reference}. Check-in from 2:00 PM, check-out by 10:00 AM.`,
+          `SUMMARY:Stay at ${CFG.hotel.name}`,
+          `LOCATION:${CFG.hotel.address || ''}`,
+          `DESCRIPTION:Reference ${b.reference}.${CFG.hotel.checkInFrom ? ` Check-in from ${CFG.hotel.checkInFrom}.` : ''}${CFG.hotel.checkOutBy ? ` Check-out by ${CFG.hotel.checkOutBy}.` : ''}`,
           'END:VEVENT', 'END:VCALENDAR'
         ].join('\r\n');
         const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'racecourse-inn-stay.ics';
+        a.download = `${b.reference}.ics`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
-      /* ---------- Events ---------- */
-      function setupEvents() {
-        $('reserve-form').addEventListener('submit', submitBooking);
-        $('next').addEventListener('click', goNext);
-        $('back').addEventListener('click', () => showStep(s.step - 1));
+      /* ======================================================================
+         RETURN FROM PAYMENT PROVIDER: ?ref=...&token=...
+         The token is issued by the backend and verified there.
+         ====================================================================== */
+      async function handleReturn() {
+        const q = new URLSearchParams(location.search);
+        const ref = q.get('ref');
+        if (!ref) return false;
+        const token = q.get('token') || '';
+        $('booking-loading').hidden = true;
+        $('booking-return').hidden = false;
+        try {
+          const b = await api('GET', `/booking/bookings/${encodeURIComponent(ref)}?token=${encodeURIComponent(token)}`);
+          history.replaceState(null, '', location.pathname);
+          showConfirmation(b);
+        } catch (err) {
+          $('booking-return').hidden = true;
+          showLoadError('We could not confirm this booking. Please contact the hotel with your reference.');
+        }
+        return true;
+      }
+
+      /* ======================================================================
+         PREFILL FROM LINKS (dates, room, rooms only)
+         ====================================================================== */
+      function applyUrlPrefill() {
+        const q = new URLSearchParams(location.search);
+        const earliest = earliestCheckIn();
+        const qIn = q.get('in'), qOut = q.get('out');
+        if (ISO.test(qIn || '') && qIn >= earliest) {
+          $('checkin').value = qIn;
+          if (ISO.test(qOut || '') && qOut > qIn) $('checkout').value = qOut;
+        }
+        const room = ROOMS.find(r => r.id === q.get('room'));
+        if (room) S.roomId = room.id;
+        const rc = parseInt(q.get('rooms'), 10);
+        if (rc) S.roomCount = clamp(rc, 1, CFG.rules.maxRooms);
+      }
+
+      /* ======================================================================
+         LOADING AND ERROR STATES
+         ====================================================================== */
+      function showLoadError(message) {
+        $('booking-loading').hidden = true;
+        $('booking-return').hidden = true;
+        $('bk-layout').hidden = true;
+        $('booking-error-text').textContent = message;
+        $('booking-error').hidden = false;
+        $('booking-error').focus?.();
+      }
+
+      /* ======================================================================
+         INIT
+         ====================================================================== */
+      async function load() {
+        $('booking-error').hidden = true;
+        $('booking-loading').hidden = false;
+        try {
+          const [cfg, rooms, policy] = await Promise.all([
+            api('GET', '/booking/config'),
+            api('GET', '/booking/rooms'),
+            api('GET', '/booking/policy')
+          ]);
+          CFG = cfg;
+          CSRF = cfg.csrfToken || '';
+          ROOMS = rooms;
+          POLICY = policy;
+          MONEY = new Intl.NumberFormat('en-GB', { style: 'currency', currency: CFG.hotel.currency, maximumFractionDigits: 0 });
+        } catch (err) {
+          showLoadError('We could not load the reservation form. Please try again, or contact the hotel.');
+          return;
+        }
+
+        if (await handleReturn()) return;
+
+        S.roomId = ROOMS.length ? ROOMS[0].id : '';
+        renderSetupForms();
+        renderRoomCards();
+        renderDefaults();
+        renderPolicy();
+        applyUrlPrefill();
+        renderRoomCards();
+        $('booking-loading').hidden = true;
+        $('bk-layout').hidden = false;
+        showStep(1, false);
+        refresh();
+      }
+
+      function bindEvents() {
+        $('reserve-form').addEventListener('submit', submit);
+        $('next').addEventListener('click', next);
+        $('back').addEventListener('click', () => showStep(S.step - 1));
         $$('[data-go]').forEach(btn => btn.addEventListener('click', () => {
           const n = Number(btn.dataset.go);
-          if (n < s.step) showStep(n);
+          if (n < S.step) showStep(n);
         }));
 
         document.addEventListener('click', e => {
@@ -1242,15 +1285,15 @@
           if (stepper && !stepper.disabled) {
             const f = stepper.dataset.field;
             const [lo, hi] = limits(f);
-            s[f] = clamp(s[f] + Number(stepper.dataset.delta), lo, hi);
-            if (f === 'rooms') s.avail = null;
+            S[f] = clamp(S[f] + Number(stepper.dataset.delta), lo, hi);
+            if (f === 'roomCount') S.avail = null;
             refresh();
             return;
           }
           const chip = e.target.closest('[data-nights]');
-          if (chip) {
+          if (chip && $('bk-layout').contains(chip)) {
             const earliest = earliestCheckIn();
-            const base = ISO.test(s.checkIn) && s.checkIn >= earliest ? s.checkIn : earliest;
+            const base = (ISO.test($('checkin').value) && $('checkin').value >= earliest) ? $('checkin').value : earliest;
             $('checkin').value = base;
             $('checkout').value = addDays(base, Number(chip.dataset.nights));
             refresh();
@@ -1266,72 +1309,24 @@
         });
 
         $('reserve-form').addEventListener('input', e => {
-          const id = e.target.id;
-          if (id && $(id + '-err')) $(id + '-err').textContent = '';
-          if (e.target.name === 'room') $('room-err').textContent = '';
+          const el = e.target;
+          if (el.id && $(el.id + '-err')) $(el.id + '-err').textContent = '';
+          if (el.name === 'room') $('room-err').textContent = '';
+          if (el.getAttribute('aria-invalid') === 'true') el.setAttribute('aria-invalid', 'false');
           refresh();
         });
-        $('reserve-form').addEventListener('change', refresh);
-
-        $('room-list').addEventListener('change', () => {
-          s.avail = null;
+        $('reserve-form').addEventListener('change', e => {
+          if (e.target.name === 'room') { $('room-err').textContent = ''; S.avail = null; }
           refresh();
         });
 
         $('add-cal').addEventListener('click', addToCalendar);
+        $('booking-retry').addEventListener('click', load);
       }
 
-      /* ---------- Loading ---------- */
-      function applyPrefill() {
-        const q = new URLSearchParams(location.search);
-        const qIn = q.get('in'), qOut = q.get('out');
-        if (ISO.test(qIn || '') && qIn >= earliestCheckIn()) $('checkin').value = qIn;
-        if (ISO.test(qOut || '') && qIn && qOut > qIn) $('checkout').value = qOut;
-        const roomQ = q.get('room');
-        const match = s.catalog.find(r => r.id === roomQ || r.name === roomQ);
-        if (match) s.roomId = match.id;
-        const g = parseInt(q.get('guests'), 10);
-        if (g) s.adults = clamp(g, 1, 4);
-      }
-
-      async function loadReturnedBooking() {
-        const ref = new URLSearchParams(location.search).get('ref');
-        if (!ref) return false;
-        try {
-          const b = await API.getBooking(ref);
-          $('bk-layout').hidden = true;
-          showConfirmation(b);
-        } catch (err) {
-          $('page-msg').textContent = 'We could not find that booking. Please call the front desk.';
-          $('page-msg').hidden = false;
-        }
-        return true;
-      }
-
-      async function init() {
-        $('year').textContent = new Date().getFullYear();
-        setupEvents();
-        if (await loadReturnedBooking()) return;
-
-        try {
-          const [rooms, policy] = await Promise.all([API.rooms(), API.policies()]);
-          s.catalog = rooms;
-          s.policy = policy;
-          s.roomId = rooms.length ? rooms[0].id : '';
-          $('policy-text').textContent = policy.cancellation;
-          $('page-msg').hidden = true;
-        } catch (err) {
-          $('page-msg').textContent = 'We could not load our rooms. Please refresh the page or call the front desk.';
-          $('policy-text').textContent = 'Please ask the front desk for the cancellation policy.';
-        }
-        renderRooms();
-        applyPrefill();
-        renderRooms();
-        showStep(1, false);
-        refresh();
-      }
-
-      init();
+      $('year').textContent = new Date().getFullYear();
+      bindEvents();
+      load();
     })();
   </script>
 </body>

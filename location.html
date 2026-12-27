@@ -3,12 +3,135 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Find Racecourse Inn Hotel on Kisumu Road, Eldoret, and see nearby landmarks and how far they are.">
+  <meta name="description" content="Find Racecourse Inn Hotel on Kisumu Road, Eldoret. Nearby landmarks, distances, and directions by car or matatu.">
+  <meta name="theme-color" content="#12100e">
   <title>Location | Racecourse Inn Hotel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:        #12100e;
+      --ink-2:      #1a1714;
+      --ink-3:      #221e19;
+      --ivory:      #f3ede2;
+      --ivory-dim:  rgba(243, 237, 226, 0.78);
+      --muted:      #9a9387;
+      --gold:       #c9a464;
+      --gold-soft:  #d9bd8a;
+      --line:       rgba(201, 164, 100, 0.22);
+      --line-soft:  rgba(201, 164, 100, 0.12);
+      --serif:      "Cormorant Garamond", Georgia, serif;
+      --sans:       "Inter", system-ui, -apple-system, sans-serif;
+      --radius:     2px;
+      --ease:       cubic-bezier(.22, .61, .36, 1);
+      --nav-h:      76px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--ink); color: var(--ivory); font-family: var(--sans); font-weight: 300; line-height: 1.65; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    [hidden] { display: none !important; }
+    .container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
+    :focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 3px; }
+
+    .eyebrow { display: inline-block; font-size: 0.66rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold-soft); font-weight: 500; }
+    .eyebrow.center { display: block; text-align: center; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 30px; font-family: var(--sans); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; text-decoration: none; border: 1px solid transparent; border-radius: var(--radius); cursor: pointer; white-space: nowrap; transition: background .4s var(--ease), color .4s var(--ease), border-color .4s var(--ease); }
+    .btn-gold { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+    .btn-gold:hover { background: var(--gold-soft); border-color: var(--gold-soft); }
+    .btn-outline { background: transparent; color: var(--ivory); border-color: rgba(243, 237, 226, 0.5); }
+    .btn-outline:hover { border-color: var(--ivory); background: rgba(243, 237, 226, 0.06); }
+
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+    .reveal.is-in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+    /* Header (matches the other pages) */
+    #top-bar { position: sticky; top: 0; z-index: 40; background: rgba(18, 16, 14, 0.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line-soft); }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: var(--nav-h); position: relative; }
+    .logo { font-family: var(--serif); font-size: 1.6rem; line-height: 1; color: var(--ivory); text-decoration: none; }
+    .logo small { display: block; font-family: var(--sans); font-size: 0.56rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-top: 7px; }
+    .nav-links { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 36px); list-style: none; margin: 0; padding: 0; }
+    .nav-links a { color: var(--ivory); text-decoration: none; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.85; transition: opacity .3s var(--ease), color .3s var(--ease); }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { opacity: 1; color: var(--gold-soft); }
+    .nav-links .nav-cta { min-height: 42px; padding: 0 20px; display: inline-flex; align-items: center; border: 1px solid var(--gold); color: var(--gold-soft); }
+    .nav-links .nav-cta:hover { background: var(--gold); color: var(--ink); }
+    .menu-btn { display: none; width: 44px; height: 44px; padding: 0; background: none; border: 1px solid var(--line); color: var(--ivory); cursor: pointer; position: relative; z-index: 50; }
+    .menu-btn span { display: block; width: 18px; height: 1px; background: var(--ivory); margin: 4px auto; transition: transform .3s var(--ease), opacity .3s var(--ease); }
+    .menu-btn[aria-expanded="true"] span:first-child { transform: translateY(5px) rotate(45deg); }
+    .menu-btn[aria-expanded="true"] span:last-child { transform: translateY(-5px) rotate(-45deg); }
+    @media (max-width: 900px) {
+      .menu-btn { display: block; }
+      .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; background: var(--ink-2); border-bottom: 1px solid var(--line); padding: 6px 0; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+      .nav-links.is-open { display: flex; }
+      .nav-links li { border-top: 1px solid var(--line-soft); }
+      .nav-links li:first-child { border-top: 0; }
+      .nav-links a { display: block; padding: 16px 24px; font-size: 0.74rem; opacity: 1; }
+      .nav-links .nav-cta { margin: 12px 24px 16px; justify-content: center; }
+    }
+
+    /* Page hero */
+    .page-hero { padding: clamp(80px, 11vw, 150px) 0 clamp(56px, 7vw, 90px); text-align: center; border-bottom: 1px solid var(--line-soft); }
+    .page-hero .eyebrow { margin-bottom: 22px; }
+    .page-hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(3rem, 6.6vw, 5.2rem); line-height: 1.02; letter-spacing: -0.01em; margin: 0 0 24px; }
+    .page-hero h1 em { font-style: italic; color: var(--gold-soft); }
+    .page-hero .lead { max-width: 58ch; margin: 0 auto; color: var(--muted); font-size: clamp(0.98rem, 1.1vw, 1.06rem); }
+
+    /* Two columns: nearby list and map */
+    .location { padding: clamp(70px, 9vw, 120px) 0; }
+    .location-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 90px); align-items: start; }
+    .location h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1.1; margin: 14px 0 16px; }
+    .note { color: var(--muted); font-size: 0.9rem; line-height: 1.7; margin: 0 0 28px; max-width: 56ch; }
+
+    .places { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+    .places li { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--line-soft); }
+    .place-name { font-family: var(--serif); font-size: 1.22rem; line-height: 1.2; color: var(--ivory); }
+    .place-kind { display: block; margin-top: 4px; font-family: var(--sans); font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+    .place-dist { flex: none; font-size: 0.82rem; color: var(--gold-soft); text-align: right; white-space: nowrap; }
+
+    .map-frame { position: relative; width: 100%; aspect-ratio: 4 / 3; min-height: 340px; border: 1px solid var(--line); background: var(--ink-2); overflow: hidden; }
+    .map-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(0.6) contrast(1.05); }
+    .map-caption { margin: 18px 0 0; font-size: 0.9rem; color: var(--muted); }
+    .map-caption strong { display: block; font-family: var(--serif); font-weight: 500; font-size: 1.4rem; color: var(--ivory); margin-bottom: 4px; }
+
+    .directions { margin-top: 36px; border-top: 1px solid var(--line); }
+    .direction { padding: 22px 0; border-bottom: 1px solid var(--line-soft); }
+    .direction h3 { margin: 0 0 8px; font-family: var(--sans); font-size: 0.66rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold-soft); font-weight: 500; }
+    .direction p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.7; }
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+
+    /* Footer */
+    footer { background: var(--ink); border-top: 1px solid var(--line-soft); padding: clamp(56px, 7vw, 88px) 0 28px; }
+    .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: clamp(28px, 4vw, 60px); }
+    footer h4 { font-size: 0.62rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin: 0 0 18px; font-weight: 500; }
+    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 11px; }
+    footer li, footer a { color: var(--muted); font-size: 0.9rem; text-decoration: none; }
+    footer a:hover { color: var(--gold-soft); }
+    footer p { color: var(--muted); font-size: 0.9rem; max-width: 40ch; margin: 16px 0 0; }
+    .copy { margin-top: clamp(36px, 5vw, 56px); padding-top: 22px; border-top: 1px solid var(--line-soft); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--muted); }
+
+    .chat-fab { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; min-height: 48px; background: var(--gold); color: var(--ink); border-radius: 999px; text-decoration: none; font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); transition: transform .3s var(--ease), background .3s var(--ease); }
+    .chat-fab svg { width: 18px; height: 18px; }
+    .chat-fab:hover { background: var(--gold-soft); transform: translateY(-2px); }
+
+    @media (max-width: 900px) {
+      .location-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .footer-grid > div:first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .actions .btn { width: 100%; }
+      .places li { flex-direction: column; gap: 6px; }
+      .place-dist { text-align: left; }
+      .chat-fab span { display: none; }
+      .chat-fab { padding: 12px; border-radius: 50%; }
+    }
+    @media (hover: none) { .btn, .nav-links a { min-height: 44px; } }
+  </style>
 </head>
 <body>
 
@@ -19,55 +142,71 @@
         <li><a href="index.html#about">The Hotel</a></li>
         <li><a href="rooms.html">Rooms</a></li>
         <li><a href="dining.html">Dining</a></li>
-        <li><a href="location.html">Location</a></li>
+        <li><a href="location.html" aria-current="page">Location</a></li>
         <li><a href="contact.html">Contact</a></li>
-        <li><a href="booking.html" class="btn btn-outline nav-cta">Reserve</a></li>
+        <li><a href="booking.html" class="nav-cta">Reserve</a></li>
       </ul>
-      <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
     </nav>
   </header>
 
   <main>
+
     <section class="page-hero">
       <div class="container reveal">
-        <span class="eyebrow center">Location</span>
+        <span class="eyebrow">Location</span>
         <h1>On Kisumu <em>Road</em></h1>
         <p class="lead">Close to Eldoret's sports club, hospital, shopping and the airport, with the city's main sites a short drive away.</p>
       </div>
     </section>
 
-    <section style="padding-top:0">
+    <section class="location">
       <div class="container location-grid">
+
         <div class="reveal">
           <span class="eyebrow">Nearby</span>
-          <h2 style="font-size:clamp(2.2rem,4vw,3.2rem)">What's close by</h2>
-          <p class="muted" style="margin-bottom:12px">Distances are estimates from hotel listings. Confirm them on Google Maps or Apple Maps before you travel.</p>
+          <h2>What's close by</h2>
+          <p class="note">Distances are estimates. Check them on a map before you travel.</p>
           <ul class="places">
-            <li><span>KQ Grill &amp; Bistro<small>Restaurant, nearby</small></span><span>Under 1 km</span></li>
-            <li><span>J.B The Baron's Trinity<small>Recreation</small></span><span>About 0.6 km</span></li>
-            <li><span>Eldoret Skating Club<small>Recreation</small></span><span>About 0.9 km</span></li>
-            <li><span>New Life SDA Church Eldoret<small>Landmark</small></span><span>About 1 km</span></li>
-            <li><span>Eldoret Sports Club<small>Recreation</small></span><span>About 3.9 km</span></li>
-            <li><span>Moi Teaching &amp; Referral Hospital<small>Medical</small></span><span>About 6.4 km</span></li>
-            <li><span>Rupa's Mall<small>Shopping</small></span><span>About 7.6 km</span></li>
-            <li><span>64 Stadium<small>Sports</small></span><span>About 8.1 km</span></li>
-            <li><span>Eldoret Golf Club<small>Recreation</small></span><span>About 8.9 km</span></li>
-            <li><span>Eldoret International Airport<small>Airport</small></span><span>About 10 km, 18&ndash;21 min drive</span></li>
+            <li><span class="place-name">KQ Grill &amp; Bistro<span class="place-kind">Restaurant</span></span><span class="place-dist">Under 1 km</span></li>
+            <li><span class="place-name">J.B The Baron's Trinity<span class="place-kind">Recreation</span></span><span class="place-dist">About 0.6 km</span></li>
+            <li><span class="place-name">Eldoret Skating Club<span class="place-kind">Recreation</span></span><span class="place-dist">About 0.9 km</span></li>
+            <li><span class="place-name">New Life SDA Church Eldoret<span class="place-kind">Landmark</span></span><span class="place-dist">About 1 km</span></li>
+            <li><span class="place-name">Eldoret Sports Club<span class="place-kind">Recreation</span></span><span class="place-dist">About 3.9 km</span></li>
+            <li><span class="place-name">Moi Teaching &amp; Referral Hospital<span class="place-kind">Medical</span></span><span class="place-dist">About 6.4 km</span></li>
+            <li><span class="place-name">Rupa's Mall<span class="place-kind">Shopping</span></span><span class="place-dist">About 7.6 km</span></li>
+            <li><span class="place-name">64 Stadium<span class="place-kind">Sports</span></span><span class="place-dist">About 8.1 km</span></li>
+            <li><span class="place-name">Eldoret Golf Club<span class="place-kind">Recreation</span></span><span class="place-dist">About 8.9 km</span></li>
+            <li><span class="place-name">Eldoret International Airport<span class="place-kind">Airport</span></span><span class="place-dist">About 10 km</span></li>
           </ul>
         </div>
+
         <div class="reveal">
-          <div class="map-card">
-            <div class="map-pin">
-              <i></i>
-              <strong>Racecourse Inn</strong>
-              <span>Kisumu Road, Eldoret, Kenya</span>
-              <a href="https://maps.google.com/?q=F795%2BR8X+Eldoret+Kenya" target="_blank" rel="noopener" class="link-arrow">Open in Google Maps</a>
+          <div class="map-frame">
+            <iframe title="Map showing Racecourse Inn Hotel, Kisumu Road, Eldoret" src="https://www.google.com/maps?q=F795%2BR8X+Eldoret+Kenya&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+          <p class="map-caption"><strong>Racecourse Inn Hotel</strong>Kisumu Road, Eldoret, Kenya &middot; Plus code F795+R8X</p>
+
+          <div class="directions">
+            <div class="direction">
+              <h3>By car</h3>
+              <p>Free self-parking is on site for guests who arrive by car.</p>
+            </div>
+            <div class="direction">
+              <h3>By matatu</h3>
+              <p>Ask the conductor for the Racecourse Inn stop on the Kisumu Road route.</p>
             </div>
           </div>
-          <p class="muted" style="margin-top:20px;font-size:0.9rem">Plus code: F795+R8X, Eldoret. Getting here by matatu: ask for the Racecourse Inn stop on the Kisumu Road route.</p>
+
+          <div class="actions">
+            <a class="btn btn-gold" href="https://www.google.com/maps/dir/?api=1&amp;destination=F795%2BR8X+Eldoret+Kenya" target="_blank" rel="noopener">Get directions</a>
+            <a class="btn btn-outline" href="tel:+254721865906">Call the front desk</a>
+          </div>
         </div>
+
       </div>
     </section>
+
   </main>
 
   <footer>
@@ -75,7 +214,7 @@
       <div class="footer-grid">
         <div>
           <a href="index.html" class="logo">Racecourse<small>Inn &middot; Eldoret</small></a>
-          <p>A 3-star bed and breakfast on Kisumu Road, Eldoret.</p>
+          <p>A three-star bed and breakfast on Kisumu Road, Eldoret.</p>
         </div>
         <div>
           <h4>Explore</h4>
@@ -90,7 +229,7 @@
           <h4>Visit</h4>
           <ul>
             <li>Kisumu Road, Eldoret</li>
-            <li>+254 721 865 906</li>
+            <li><a href="tel:+254721865906">+254 721 865 906</a></li>
             <li><a href="contact.html">Contact us</a></li>
             <li><a href="chat.html">Chat with us</a></li>
           </ul>
@@ -105,6 +244,43 @@
     <span>Chat with us</span>
   </a>
 
-  <script src="script.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const $ = id => document.getElementById(id);
+
+      /* Mobile menu */
+      (function initMenu() {
+        const btn = document.querySelector('.menu-btn');
+        const links = $('nav-links');
+        if (!btn || !links) return;
+        const setOpen = open => {
+          links.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        };
+        btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+        links.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { setOpen(false); btn.focus(); }
+        });
+      })();
+
+      /* Reveal on scroll */
+      const els = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        els.forEach(el => el.classList.add('is-in'));
+      } else {
+        const io = new IntersectionObserver(entries => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+          }
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+        els.forEach(el => io.observe(el));
+      }
+
+      $('year').textContent = new Date().getFullYear();
+    })();
+  </script>
 </body>
 </html>

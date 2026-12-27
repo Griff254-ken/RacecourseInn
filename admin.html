@@ -1,301 +1,952 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Reservations Admin | Racecourse Inn Hotel</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <style>
-    [hidden] { display: none !important; }
-    body { background: #0f0d0b; }
-    .admin-shell { padding: clamp(30px, 5vw, 60px) 0; }
-    .admin-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 30px; }
-    .admin-head h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; }
-    .admin-head h1 em { font-style: italic; color: var(--gold-soft); }
-    .admin-head p { color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reservations admin | Racecourse Inn</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230b0b0c%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2246%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2238%22%20text-anchor%3D%22middle%22%20fill%3D%22%23c9a464%22%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0b0b0c; --ink-2: #121214; --ink-3: #1a1a1e;
+    --ivory: #f5f1e8; --muted: #a9a295; --gold: #c9a464; --gold-soft: #e9d7b0;
+    --line: #2a2620; --ok: #a9c9a0; --warn: #e0c48f; --bad: #e8a58f;
+    --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Inter', system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100dvh; background: var(--ink); color: var(--ivory); font: 14px/1.45 var(--sans); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+  a { color: var(--gold-soft); }
 
-    .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 26px; }
-    .stat { border: 1px solid var(--line); background: var(--ink-2); padding: 20px 22px; }
-    .stat .k { font-size: 0.62rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
-    .stat .v { font-family: var(--serif); font-size: 2rem; line-height: 1.1; margin-top: 6px; color: var(--ivory); }
-    .stat .s { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--gold); background: var(--gold); color: var(--ink); font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; border-radius: 2px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.ghost { background: none; color: var(--gold-soft); }
+  .btn.danger { background: none; border-color: var(--bad); color: var(--bad); }
+  .btn.sm { min-height: 32px; padding: 0 10px; font-size: 13px; }
+  .inp { width: 100%; min-height: 42px; padding: 9px 12px; background: var(--ink-3); border: 1px solid var(--line); border-radius: 2px; }
+  textarea.inp { resize: vertical; }
+  .lbl { display: grid; gap: 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .lbl.full, .full { grid-column: 1 / -1; }
+  .hint { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; }
+  .err { display: block; min-height: 1.1em; margin-top: 4px; color: var(--bad); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ivory); }
+  .check input { width: 17px; height: 17px; accent-color: var(--gold); }
+  .muted { color: var(--muted); }
+  .chip { display: inline-block; padding: 2px 8px; border: 1px solid currentColor; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border-radius: 2px; white-space: nowrap; }
+  .chip.ok { color: var(--ok); } .chip.warn { color: var(--warn); } .chip.bad { color: var(--bad); } .chip.muted { color: var(--muted); }
 
-    .admin-toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
-    .admin-toolbar input, .admin-toolbar select {
-      background: var(--ink-2); border: 1px solid var(--line); color: var(--ivory);
-      font: inherit; font-size: 0.9rem; padding: 10px 12px; min-height: 44px;
-    }
-    .admin-toolbar input { flex: 1; min-width: 220px; }
-    .admin-toolbar button {
-      min-height: 44px; padding: 0 16px; background: none; border: 1px solid var(--gold);
-      color: var(--gold-soft); font: inherit; font-size: 0.72rem; letter-spacing: 0.18em;
-      text-transform: uppercase; cursor: pointer;
-    }
-    .admin-toolbar button:hover { background: var(--gold); color: var(--ink); }
+  .top { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: var(--ink-2); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+  .brand { font-family: var(--serif); font-size: 22px; line-height: 1.1; }
+  .brand small { display: block; font: 600 10px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-top: 2px; }
+  .spacer { flex: 1; }
+  .who { color: var(--muted); font-size: 13px; }
 
-    .admin-table-wrap { border: 1px solid var(--line); overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 900px; }
-    th, td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 0.9rem; }
-    th { color: var(--gold); font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500; background: var(--ink-2); }
-    tbody tr:hover { background: rgba(201, 164, 100, 0.05); }
-    td .ref { font-family: var(--serif); font-size: 1.05rem; color: var(--ivory); }
-    td .sub { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
-    td .amount { color: var(--gold-soft); font-family: var(--serif); font-size: 1.05rem; }
+  .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: calc(100dvh - 66px); }
+  .side { display: grid; align-content: start; gap: 4px; padding: 18px 12px; background: var(--ink-2); border-right: 1px solid var(--line); }
+  .side button { text-align: left; background: none; border: 0; border-left: 2px solid transparent; padding: 10px 12px; color: var(--muted); cursor: pointer; }
+  .side button:hover { color: var(--ivory); }
+  .side button[aria-current="page"] { color: var(--ivory); border-left-color: var(--gold); background: var(--ink-3); }
+  main { min-width: 0; padding: 28px clamp(18px, 3vw, 40px); }
+  h1 { margin: 0 0 6px; font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 3.5vw, 2.6rem); }
+  h3 { margin: 22px 0 10px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  .sub { margin: 0 0 22px; color: var(--muted); max-width: 70ch; }
+  .card { padding: 22px; background: var(--ink-2); border: 1px solid var(--line); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
+  .toolbar .lbl { min-width: 150px; }
+  .toolbar .lbl.wide { min-width: 240px; flex: 1; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); background: var(--ink-2); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { padding: 10px 12px; text-align: left; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.row { cursor: pointer; }
+  tr.row:hover td, tr.row:focus-visible td { background: var(--ink-3); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .split { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .room-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; margin-bottom: 8px; padding: 12px; text-align: left; background: none; border: 1px solid var(--line); cursor: pointer; }
+  .room-item small { display: block; color: var(--muted); }
+  .room-item[aria-current="true"] { border-color: var(--gold); background: var(--ink-3); }
+  dl.kv { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px 14px; margin: 0; }
+  dl.kv dt { color: var(--muted); }
+  dl.kv dd { margin: 0; overflow-wrap: anywhere; }
+  .audit { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12.5px; color: var(--muted); }
+  .banner { padding: 12px 16px; margin-bottom: 18px; border: 1px solid var(--line); background: var(--ink-2); }
+  .banner.bad { border-color: var(--bad); color: var(--bad); }
+  .banner.warn { border-color: var(--gold); color: var(--gold-soft); }
+  .banner.ok { border-color: var(--ok); color: var(--ok); }
 
-    .pill { display: inline-block; padding: 4px 10px; border: 1px solid var(--line); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; }
-    .pill.paid { border-color: #6fbf8a; color: #8fd3a6; }
-    .pill.pending { border-color: #d9b25f; color: #e6c87a; }
-    .pill.hotel { border-color: #7aa7d9; color: #9dc1e8; }
-    .pill.cancelled { border-color: #c97a6a; color: #e8a58f; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 20; width: min(540px, 100vw); overflow-y: auto; padding: 26px; background: var(--ink-2); border-left: 1px solid var(--gold); box-shadow: -30px 0 60px -30px #000; }
+  .scrim { position: fixed; inset: 0; z-index: 15; background: rgba(0, 0, 0, .5); }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .drawer-head h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.9rem; }
 
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .row-actions button {
-      min-height: 36px; padding: 0 10px; background: none; border: 1px solid var(--line);
-      color: var(--muted); font: inherit; font-size: 0.68rem; letter-spacing: 0.12em;
-      text-transform: uppercase; cursor: pointer;
-    }
-    .row-actions button:hover { border-color: var(--gold); color: var(--gold-soft); }
-    .row-actions button.danger:hover { border-color: #c97a6a; color: #e8a58f; }
+  .login { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+  .login-card { width: min(390px, 100%); display: grid; gap: 14px; padding: 32px; background: var(--ink-2); border: 1px solid var(--line); }
+  .login-card h1 { font-size: 2rem; }
 
-    .empty { padding: 50px 20px; text-align: center; color: var(--muted); }
-    .admin-note { margin-top: 22px; padding: 16px 18px; border: 1px dashed var(--line); color: var(--muted); font-size: 0.82rem; }
-    .admin-note strong { color: var(--gold-soft); }
+  .toasts { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; gap: 8px; z-index: 30; }
+  .toast { padding: 10px 16px; background: var(--ivory); color: var(--ink); }
+  .toast.bad { background: var(--bad); }
 
-    @media (max-width: 900px) {
-      .admin-stats { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 520px) {
-      .admin-stats { grid-template-columns: 1fr; }
-    }
-  </style>
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    .side { grid-auto-flow: column; grid-template-columns: none; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 8px; }
+    .side button { border-left: 0; border-bottom: 2px solid transparent; white-space: nowrap; }
+    .side button[aria-current="page"] { border-bottom-color: var(--gold); }
+    .split, .grid2 { grid-template-columns: 1fr; }
+    .who { display: none; }
+  }
+</style>
 </head>
 <body>
 
-  <header id="top-bar">
-    <nav class="nav container" aria-label="Admin navigation">
-      <a href="index.html" class="logo">Racecourse<small>Reservations Admin</small></a>
-      <ul class="nav-links">
-        <li><a href="index.html">Website</a></li>
-        <li><a href="booking.html">New booking</a></li>
-        <li><button type="button" class="btn btn-outline" id="logout">Sign out</button></li>
-      </ul>
-    </nav>
+<!-- ============================== SIGN IN ============================== -->
+<section class="login" id="login" hidden>
+  <form class="login-card" id="loginForm" novalidate>
+    <div class="brand">Racecourse Inn<small>Reservations admin</small></div>
+    <h1>Sign in</h1>
+    <p class="muted" style="margin:0">Use your staff account. The same sign-in works for the support console.</p>
+    <p class="banner bad" id="loginErr" role="alert" hidden></p>
+    <label class="lbl">Email<input class="inp" id="lEmail" type="email" autocomplete="username"></label>
+    <label class="lbl">Password<input class="inp" id="lPass" type="password" autocomplete="current-password"></label>
+    <label class="check"><input type="checkbox" id="lRemember" checked> Keep me signed in on this device</label>
+    <button class="btn" id="loginBtn" type="submit">Sign in</button>
+  </form>
+</section>
+
+<!-- ================================ APP ================================ -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">Racecourse Inn<small>Reservations admin</small></div>
+    <span class="spacer"></span>
+    <a class="btn sm" href="admin-console.html">Support console</a>
+    <a class="btn ghost sm" href="booking.html" target="_blank" rel="noopener">Guest booking page</a>
+    <span class="who" id="who"></span>
+    <button class="btn ghost sm" id="logout" type="button">Sign out</button>
   </header>
 
-  <main class="admin-shell">
-    <div class="container">
-      <div class="admin-head">
-        <div>
-          <span class="eyebrow">Front desk</span>
-          <h1>Reservations <em>dashboard</em></h1>
-          <p>Every request submitted through the booking page, newest first.</p>
+  <div class="shell">
+    <nav class="side" aria-label="Admin sections">
+      <button type="button" data-view="bookings" aria-current="page">Bookings</button>
+      <button type="button" data-view="inventory" aria-current="false">Inventory</button>
+      <button type="button" data-view="rooms" aria-current="false">Room types</button>
+      <button type="button" data-view="hotel" aria-current="false">Hotel details</button>
+      <button type="button" data-view="rules" aria-current="false">Booking rules</button>
+      <button type="button" data-view="policy" aria-current="false">Cancellation policy</button>
+    </nav>
+
+    <main>
+      <div class="banner" id="banner" role="status" hidden></div>
+
+      <!-- BOOKINGS -->
+      <section data-panel="bookings">
+        <h1>Bookings</h1>
+        <p class="sub">Search and review reservations. Actions shown for each booking are decided by the server, and every change is recorded.</p>
+        <div class="toolbar">
+          <label class="lbl wide">Search<input class="inp" id="bkQ" type="search" placeholder="Reference, guest name, email or phone" autocomplete="off"></label>
+          <label class="lbl">Status
+            <select class="inp" id="bkStatus">
+              <option value="">All statuses</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="paid">Paid</option>
+              <option value="pending_payment">Payment pending</option>
+              <option value="payment_failed">Payment failed</option>
+              <option value="request_received">Request</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </label>
+          <label class="lbl">Check-in from<input class="inp" id="bkFrom" type="date"></label>
+          <label class="lbl">Check-in to<input class="inp" id="bkTo" type="date"></label>
+          <button class="btn ghost" id="bkReset" type="button">Clear filters</button>
         </div>
-        <div class="admin-toolbar" style="margin:0">
-          <button type="button" id="refresh">Refresh</button>
-          <button type="button" id="export">Export CSV</button>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Reference</th><th>Guest</th><th>Stay</th><th>Room</th><th>Status</th><th class="num">Total</th><th class="num">Balance</th></tr></thead>
+            <tbody id="bkRows"></tbody>
+          </table>
         </div>
-      </div>
+        <div class="toolbar" style="margin-top:14px">
+          <span class="muted" id="bkCount"></span>
+          <span class="spacer"></span>
+          <button class="btn ghost sm" id="bkMore" type="button" hidden>Load more</button>
+        </div>
+      </section>
 
-      <div class="admin-stats" aria-label="Overview">
-        <div class="stat"><div class="k">Bookings</div><div class="v" id="st-total">0</div><div class="s">All time</div></div>
-        <div class="stat"><div class="k">Paid</div><div class="v" id="st-paid">0</div><div class="s">Payment received</div></div>
-        <div class="stat"><div class="k">Pay at hotel</div><div class="v" id="st-hotel">0</div><div class="s">Collect on arrival</div></div>
-        <div class="stat"><div class="k">Revenue</div><div class="v" id="st-rev">KES 0</div><div class="s">Paid + hotel totals</div></div>
-      </div>
+      <!-- INVENTORY -->
+      <section data-panel="inventory" hidden>
+        <h1>Inventory</h1>
+        <p class="sub">Rooms still free to sell, one row per night. Figures come from the server.</p>
+        <div class="toolbar">
+          <label class="lbl">From<input class="inp" id="invFrom" type="date"></label>
+          <label class="lbl">To<input class="inp" id="invTo" type="date"></label>
+          <button class="btn ghost" id="invRefresh" type="button">Refresh</button>
+        </div>
+        <div class="tablewrap" id="invBox"></div>
+      </section>
 
-      <div class="admin-toolbar">
-        <input type="search" id="search" placeholder="Search reference, guest, email or phone&hellip;" aria-label="Search bookings">
-        <select id="status-filter" aria-label="Filter by status">
-          <option value="">All statuses</option>
-          <option>Paid</option>
-          <option>Pending payment</option>
-          <option>Pay at hotel</option>
-          <option>Confirmed</option>
-          <option>Cancelled</option>
-        </select>
-      </div>
+      <!-- ROOM TYPES -->
+      <section data-panel="rooms" hidden>
+        <h1>Room types</h1>
+        <p class="sub">Changes reach guests on the next page load. Date-specific rates and blackouts are not on this page yet.</p>
+        <div class="split">
+          <div class="card">
+            <button class="btn ghost sm" id="roomNew" type="button" style="margin-bottom:12px">Add room type</button>
+            <div id="roomList"></div>
+          </div>
+          <form class="card" id="roomForm" novalidate>
+            <h3 id="roomFormTitle" style="margin-top:0"></h3>
+            <div class="grid2" data-fields></div>
+            <div class="actions"><button class="btn" type="submit">Save room type</button></div>
+          </form>
+        </div>
+      </section>
 
-      <div class="admin-table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Reference</th>
-              <th>Guest</th>
-              <th>Stay</th>
-              <th>Room</th>
-              <th>Payment</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="rows"></tbody>
-        </table>
-        <div class="empty" id="empty" hidden>No bookings yet. Submit one from the booking page and hit Refresh.</div>
-      </div>
+      <!-- HOTEL -->
+      <section data-panel="hotel" hidden>
+        <h1>Hotel details</h1>
+        <p class="sub">Shown to guests on the booking page and in their confirmation.</p>
+        <form class="card" id="hotelForm" novalidate>
+          <div class="grid2" data-fields></div>
+          <div class="actions"><button class="btn" type="submit">Save hotel details</button></div>
+        </form>
+      </section>
 
-      <p class="admin-note">
-        <strong>Demo mode.</strong> Bookings are stored in this browser's <code>localStorage</code> under
-        <code>rc_bookings</code>. That is fine for testing the flow, but for real use the admin page must sit behind a
-        server login and read from a database. See the notes below the code.
-      </p>
+      <!-- RULES -->
+      <section data-panel="rules" hidden>
+        <h1>Booking rules</h1>
+        <p class="sub">Limits the server applies to every booking. The booking page reads these on load.</p>
+        <form class="card" id="rulesForm" novalidate>
+          <div class="grid2" data-fields></div>
+          <div class="actions"><button class="btn" type="submit">Save booking rules</button></div>
+        </form>
+      </section>
+
+      <!-- POLICY -->
+      <section data-panel="policy" hidden>
+        <h1>Cancellation policy</h1>
+        <p class="sub">Shown to guests before they pay. Line breaks are kept.</p>
+        <form class="card" id="policyForm" novalidate>
+          <div class="grid2" data-fields></div>
+          <div class="actions"><button class="btn" type="submit">Save policy</button></div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Booking detail drawer -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden>
+    <div class="drawer-head">
+      <h2 id="dTitle"></h2>
+      <button class="btn ghost sm" id="dClose" type="button">Close</button>
     </div>
-  </main>
+    <div id="dBody" style="margin-top:18px"></div>
+    <h3>Actions</h3>
+    <label class="lbl full">Note or reason (required where an action asks for one)
+      <textarea class="inp" id="dReason" rows="2"></textarea>
+    </label>
+    <div class="actions" id="dActions"></div>
+    <p class="err" id="dErr" role="alert"></p>
+    <h3>History</h3>
+    <ul class="audit" id="dAudit"></ul>
+  </aside>
+</div>
 
-  <script>
-    (function () {
-      const $ = id => document.getElementById(id);
-      const STORE_KEY = 'rc_bookings';
-      const ADMIN_PIN_KEY = 'rc_admin_ok';
-      const ADMIN_PIN = '2468'; // change this, and move auth to the server
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
-      // Simple gate (demo only)
-      if (sessionStorage.getItem(ADMIN_PIN_KEY) !== '1') {
-        const entered = prompt('Enter admin PIN');
-        if (entered !== ADMIN_PIN) {
-          document.body.innerHTML = '<div style="padding:60px;text-align:center;color:#c9a464;font-family:serif;font-size:1.4rem">Access denied. <a href="index.html" style="color:inherit">Return home</a></div>';
-          return;
+<script>
+(() => {
+'use strict';
+
+/* ==========================================================================
+   Reservations admin. Every value shown or saved here is read from and
+   written to the backend. Endpoints and shapes: booking-api-contract.md, section 5.1.
+   ========================================================================== */
+
+const TOKEN_KEY = 'rc_admin_token_v1';   // shared with admin-console.html
+const DAY = 864e5;
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const MAX_INVENTORY_NIGHTS = 62;
+
+const STATUS = {
+  confirmed:        { label: 'Confirmed',       tone: 'ok' },
+  paid:             { label: 'Paid',            tone: 'ok' },
+  pending_payment:  { label: 'Payment pending', tone: 'warn' },
+  payment_failed:   { label: 'Payment failed',  tone: 'bad' },
+  request_received: { label: 'Request',         tone: 'muted' },
+  cancelled:        { label: 'Cancelled',       tone: 'bad' }
+};
+
+const HOTEL_FIELDS = [
+  { key: 'name', label: 'Hotel name', type: 'text' },
+  { key: 'phone', label: 'Phone', type: 'text' },
+  { key: 'address', label: 'Address', type: 'text', full: true },
+  { key: 'timezone', label: 'Time zone', type: 'text', hint: 'IANA time zone name' },
+  { key: 'currency', label: 'Currency', type: 'text', hint: 'ISO 4217 code' },
+  { key: 'checkInFrom', label: 'Check-in from', type: 'text' },
+  { key: 'checkOutBy', label: 'Check-out by', type: 'text' },
+  { key: 'included', label: 'Included with every stay', type: 'list', hint: 'One item per line', full: true, rows: 4 }
+];
+
+const RULE_FIELDS = [
+  { key: 'sameDayCutoffHour', label: 'Same-day cutoff hour (0 to 23)', type: 'number', min: 0, max: 23 },
+  { key: 'maxAdvanceDays', label: 'Booking window (days ahead)', type: 'number', min: 0 },
+  { key: 'maxNights', label: 'Maximum nights per stay', type: 'number', min: 1 },
+  { key: 'maxRooms', label: 'Maximum rooms per booking', type: 'number', min: 1 }
+];
+
+const POLICY_FIELDS = [
+  { key: 'title', label: 'Title', type: 'text', full: true },
+  { key: 'body', label: 'Policy text', type: 'textarea', rows: 10, full: true }
+];
+
+const ROOM_FIELDS = [
+  { key: 'id', label: 'Room code', type: 'text', hint: 'Used in links. Letters, numbers and dashes. Cannot be changed later.', full: true },
+  { key: 'name', label: 'Name', type: 'text' },
+  { key: 'displayOrder', label: 'Display order', type: 'number', min: 0 },
+  { key: 'description', label: 'Description', type: 'textarea', rows: 3, full: true },
+  { key: 'amenities', label: 'Amenities', type: 'list', hint: 'One per line', full: true, rows: 4 },
+  { key: 'rate', label: 'Nightly rate', type: 'number', min: 0 },
+  { key: 'totalUnits', label: 'Rooms of this type', type: 'number', min: 0 },
+  { key: 'maxAdults', label: 'Maximum adults', type: 'number', min: 1 },
+  { key: 'maxChildren', label: 'Maximum children', type: 'number', min: 0 },
+  { key: 'active', label: 'Show for online booking', type: 'bool', full: true }
+];
+
+const S = {
+  token: null,
+  admin: null,
+  currency: 'KES',
+  tz: 'UTC',
+  view: 'bookings',
+  settingsLoaded: false,
+  rooms: [],
+  roomsLoaded: false,
+  roomCur: null,                       // room object being edited, or null for a new room
+  bk: { items: [], cursor: null, total: null, seq: 0 },
+  inv: { seq: 0 },
+  drawerRef: null,
+  pollTimer: null
+};
+
+/* ------------------------------ Helpers ------------------------------ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const enc = encodeURIComponent;
+
+function money(n) {
+  if (n == null || n === '') return '\u2014';
+  try { return new Intl.NumberFormat('en-GB', { style: 'currency', currency: S.currency, maximumFractionDigits: 0 }).format(n); }
+  catch { return String(n); }
+}
+function fmtDate(s) {
+  if (!ISO.test(s || '')) return s || '\u2014';
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+function fmtDateTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  try { return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: S.tz }); }
+  catch { return d.toLocaleString('en-GB'); }
+}
+function addDays(s, n) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d) + n * DAY).toISOString().slice(0, 10);
+}
+function nightsBetween(a, b) {
+  const [y1, m1, d1] = a.split('-').map(Number), [y2, m2, d2] = b.split('-').map(Number);
+  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / DAY);
+}
+function todayIn(tz) {
+  try { return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+  catch { return new Date().toISOString().slice(0, 10); }
+}
+function statusChip(s) {
+  const m = STATUS[s] || { label: String(s || '').replace(/_/g, ' '), tone: 'muted' };
+  return `<span class="chip ${m.tone}">${esc(m.label)}</span>`;
+}
+
+function toast(msg, bad) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (bad ? ' bad' : '');
+  t.textContent = msg;
+  $('#toasts').append(t);
+  setTimeout(() => t.remove(), 3800);
+}
+function banner(msg, tone = 'bad') {
+  const b = $('#banner');
+  if (!msg) { b.hidden = true; b.textContent = ''; return; }
+  b.className = 'banner ' + tone;
+  b.textContent = msg;
+  b.hidden = false;
+}
+
+/* ------------------------------ API ------------------------------ */
+class ApiError extends Error {
+  constructor(status, message, errors) { super(message); this.status = status; this.errors = errors || {}; }
+}
+
+async function api(method, path, body, opts = {}) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000);
+  const headers = { Accept: 'application/json' };
+  if (S.token) headers.Authorization = 'Bearer ' + S.token;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  let res;
+  try {
+    res = await fetch(path, {
+      method, headers, credentials: 'same-origin', signal: ctrl.signal,
+      body: body !== undefined ? JSON.stringify(body) : undefined
+    });
+  } catch {
+    throw new ApiError(0, navigator.onLine ? 'The server did not respond. Please try again.' : 'You appear to be offline.');
+  } finally {
+    clearTimeout(timer);
+  }
+  const text = await res.text();
+  let data = null;
+  if (text) { try { data = JSON.parse(text); } catch { data = null; } }
+  if (res.status === 401 && !opts.noAuth) {
+    signedOut();
+    throw new ApiError(401, 'Your session has ended. Please sign in again.');
+  }
+  if (!res.ok) {
+    throw new ApiError(res.status, (data && (data.detail || data.title)) || 'Something went wrong. Please try again.', data && data.errors);
+  }
+  return data;
+}
+
+/* ------------------------------ Session ------------------------------ */
+function saveToken(tok, remember) {
+  clearToken();
+  try { (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, tok); } catch {}
+}
+function clearToken() {
+  try { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY); } catch {}
+}
+function readToken() {
+  try { return sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || null; } catch { return null; }
+}
+
+function showLogin() {
+  $('#app').hidden = true;
+  $('#login').hidden = false;
+  setTimeout(() => { try { $('#lEmail').focus(); } catch {} }, 50);
+}
+
+function signedOut() {
+  S.token = null;
+  S.admin = null;
+  S.settingsLoaded = false;
+  S.roomsLoaded = false;
+  S.roomCur = null;
+  clearToken();
+  closeDrawer();
+  stopPolling();
+  showLogin();
+}
+
+async function enterApp() {
+  $('#login').hidden = true;
+  $('#app').hidden = false;
+  $('#who').textContent = (S.admin && (S.admin.name || S.admin.email)) || '';
+  try {
+    await loadSettings();
+  } catch (e) {
+    banner(e.message || 'Could not load settings.');
+  }
+  const from = todayIn(S.tz);
+  if (!ISO.test($('#invFrom').value)) $('#invFrom').value = from;
+  if (!ISO.test($('#invTo').value)) $('#invTo').value = addDays(from, 13);
+  showView('bookings');
+  startPolling();
+}
+
+/* ------------------------------ Generic forms ------------------------------ */
+function fieldHTML(f, v, locked) {
+  const span = `<span>${esc(f.label)}</span>`;
+  const hint = f.hint ? `<small class="hint">${esc(f.hint)}</small>` : '';
+  const err = `<span class="err" data-err="${esc(f.key)}"></span>`;
+  const dis = locked ? ' disabled' : '';
+  if (f.type === 'bool') {
+    return `<label class="check full"><input type="checkbox" name="${esc(f.key)}"${v ? ' checked' : ''}${dis}><span>${esc(f.label)}</span></label>${err}`;
+  }
+  const cls = (f.full ? ' full' : '');
+  let input;
+  if (f.type === 'textarea' || f.type === 'list') {
+    const val = f.type === 'list' ? (Array.isArray(v) ? v.join('\n') : '') : (v ?? '');
+    input = `<textarea class="inp" name="${esc(f.key)}" rows="${f.rows || 3}"${dis}>${esc(val)}</textarea>`;
+  } else if (f.type === 'number') {
+    input = `<input class="inp" type="number" name="${esc(f.key)}" value="${esc(v ?? '')}"` +
+      (f.min != null ? ` min="${f.min}"` : '') + (f.max != null ? ` max="${f.max}"` : '') + ` step="1"${dis}>`;
+  } else {
+    input = `<input class="inp" type="text" name="${esc(f.key)}" value="${esc(v ?? '')}"${dis}>`;
+  }
+  return `<label class="lbl${cls}">${span}${input}${hint}${err}</label>`;
+}
+
+function renderFields(container, fields, values = {}, locked = []) {
+  container.innerHTML = fields.map(f => fieldHTML(f, values[f.key], locked.includes(f.key))).join('');
+}
+
+function readForm(form, fields, skip = []) {
+  const out = {};
+  for (const f of fields) {
+    if (skip.includes(f.key)) continue;
+    const el = form.elements.namedItem(f.key);
+    if (!el) continue;
+    if (f.type === 'bool') out[f.key] = el.checked;
+    else if (f.type === 'list') out[f.key] = el.value.split('\n').map(s => s.trim()).filter(Boolean);
+    else if (f.type === 'number') out[f.key] = el.value === '' ? null : Number(el.value);
+    else out[f.key] = el.value.trim();
+  }
+  return out;
+}
+
+function clearErrors(form) {
+  form.querySelectorAll('[data-err]').forEach(n => { n.textContent = ''; });
+}
+
+function showErrors(form, errors, msg) {
+  const unmatched = [];
+  for (const [k, m] of Object.entries(errors)) {
+    const node = form.querySelector(`[data-err="${CSS.escape(k)}"]`);
+    if (node) node.textContent = m; else unmatched.push(m);
+  }
+  const text = msg || unmatched.join(' ') || 'Please check the highlighted fields.';
+  banner(text);
+}
+
+/**
+ * Save one record. Resolves to the saved record, or null if the save did not go through.
+ * A 409 calls onConflict so the caller can reload the latest version.
+ */
+async function saveForm(form, fields, { method, path, version, skip = [] }) {
+  clearErrors(form);
+  const body = readForm(form, fields, skip);
+  if (version !== undefined) body.version = version;
+  const btn = form.querySelector('[type="submit"]');
+  if (btn) btn.disabled = true;
+  try {
+    const saved = await api(method, path, body);
+    banner('');
+    toast('Saved');
+    return { ok: true, saved };
+  } catch (e) {
+    if (e.status === 422) showErrors(form, e.errors || {}, e.message);
+    else if (e.status === 409) banner('This was changed elsewhere while you were editing. The latest version has been loaded.', 'warn');
+    else banner(e.message || 'Could not save. Please try again.');
+    return { ok: false, conflict: e.status === 409 };
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* ------------------------------ Settings ------------------------------ */
+async function loadSettings() {
+  const r = await api('GET', '/api/admin/booking/settings');
+  S.currency = (r.hotel && r.hotel.currency) || S.currency;
+  S.tz = (r.hotel && r.hotel.timezone) || S.tz;
+  renderFields($('#hotelForm [data-fields]'), HOTEL_FIELDS, r.hotel || {});
+  renderFields($('#rulesForm [data-fields]'), RULE_FIELDS, r.rules || {});
+  renderFields($('#policyForm [data-fields]'), POLICY_FIELDS, r.policy || {});
+  S.settings = r;
+  S.settingsLoaded = true;
+}
+
+function bindSettingsForms() {
+  const section = (formId, fields, name, label) => {
+    const form = $(formId);
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const version = S.settings && S.settings[name] ? S.settings[name].version : undefined;
+      const res = await saveForm(form, fields, { method: 'PUT', path: `/api/admin/booking/settings/${name}`, version });
+      if (res.ok) {
+        S.settings[name] = Object.assign({}, S.settings[name], res.saved);
+        if (name === 'hotel') {
+          S.currency = res.saved.currency || S.currency;
+          S.tz = res.saved.timezone || S.tz;
         }
-        sessionStorage.setItem(ADMIN_PIN_KEY, '1');
+      } else if (res.conflict) {
+        S.settingsLoaded = false;
+        loadSettings().catch(err => banner(err.message));
       }
+    });
+  };
+  section('#hotelForm', HOTEL_FIELDS, 'hotel');
+  section('#rulesForm', RULE_FIELDS, 'rules');
+  section('#policyForm', POLICY_FIELDS, 'policy');
+}
 
-      const money = n => 'KES ' + Number(n || 0).toLocaleString('en-KE');
-      const fmtDate = s => {
-        if (!s) return '—';
-        const d = new Date(s + 'T00:00:00');
-        return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-      };
-      const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* ------------------------------ Room types ------------------------------ */
+async function loadRooms(selectId) {
+  const first = !S.roomsLoaded;
+  let rooms;
+  try { rooms = await api('GET', '/api/admin/booking/rooms'); }
+  catch (e) { banner(e.message); return; }
+  S.rooms = Array.isArray(rooms) ? rooms : [];
+  S.roomsLoaded = true;
+  const want = selectId !== undefined ? selectId : (S.roomCur ? S.roomCur.id : (first && S.rooms.length ? S.rooms[0].id : null));
+  openRoomForm(S.rooms.find(r => r.id === want) || null);
+}
 
-      function load() {
-        try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); }
-        catch (_) { return []; }
-      }
-      function save(list) {
-        localStorage.setItem(STORE_KEY, JSON.stringify(list));
-      }
+function renderRoomList() {
+  const box = $('#roomList');
+  if (!S.rooms.length) { box.innerHTML = '<p class="muted">No room types yet.</p>'; return; }
+  box.innerHTML = S.rooms.map(r => {
+    const current = S.roomCur && S.roomCur.id === r.id;
+    return `<button type="button" class="room-item" data-id="${esc(r.id)}" aria-current="${current ? 'true' : 'false'}">
+      <span><strong>${esc(r.name)}</strong><small>${money(r.rate)} per night &middot; ${esc(r.totalUnits)} rooms</small></span>
+      ${r.active ? '' : '<span class="chip muted">Hidden</span>'}
+    </button>`;
+  }).join('');
+}
 
-      function statusClass(s) {
-        if (s === 'Paid' || s === 'Confirmed') return 'paid';
-        if (s === 'Cancelled') return 'cancelled';
-        if (s === 'Pay at hotel') return 'hotel';
-        return 'pending';
-      }
+function openRoomForm(room) {
+  S.roomCur = room || null;
+  const isNew = !room;
+  $('#roomFormTitle').textContent = isNew ? 'New room type' : room.name;
+  renderFields($('#roomForm [data-fields]'), ROOM_FIELDS, room || {}, isNew ? [] : ['id']);
+  clearErrors($('#roomForm'));
+  renderRoomList();
+}
 
-      function render() {
-        const all = load().slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-        const q = $('search').value.trim().toLowerCase();
-        const status = $('status-filter').value;
-        const list = all.filter(b => {
-          if (status && b.status !== status) return false;
-          if (!q) return true;
-          const hay = [b.ref, b.guest && b.guest.name, b.guest && b.guest.email, b.guest && b.guest.phone, b.room].join(' ').toLowerCase();
-          return hay.includes(q);
-        });
+function bindRooms() {
+  $('#roomList').addEventListener('click', e => {
+    const b = e.target.closest('[data-id]');
+    if (b) openRoomForm(S.rooms.find(r => r.id === b.dataset.id) || null);
+  });
+  $('#roomNew').addEventListener('click', () => openRoomForm(null));
+  $('#roomForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const room = S.roomCur;
+    const res = room
+      ? await saveForm(form, ROOM_FIELDS, { method: 'PUT', path: `/api/admin/booking/rooms/${enc(room.id)}`, version: room.version, skip: ['id'] })
+      : await saveForm(form, ROOM_FIELDS, { method: 'POST', path: '/api/admin/booking/rooms' });
+    if (res.ok) {
+      await loadRooms(res.saved.id);
+    } else if (res.conflict) {
+      await loadRooms(room ? room.id : null);
+    }
+  });
+}
 
-        $('st-total').textContent = all.length;
-        $('st-paid').textContent = all.filter(b => b.status === 'Paid' || b.status === 'Confirmed').length;
-        $('st-hotel').textContent = all.filter(b => b.status === 'Pay at hotel').length;
-        const revenue = all.filter(b => b.status !== 'Cancelled')
-          .reduce((sum, b) => sum + Number(b.status === 'Paid' || b.status === 'Confirmed' ? b.subtotal : b.subtotal), 0);
-        $('st-rev').textContent = money(revenue);
+/* ------------------------------ Bookings ------------------------------ */
+function bkQuery(cursor) {
+  const p = new URLSearchParams({ limit: '25' });
+  const filters = { q: $('#bkQ').value.trim(), status: $('#bkStatus').value, from: $('#bkFrom').value, to: $('#bkTo').value };
+  for (const [k, v] of Object.entries(filters)) if (v) p.set(k, v);
+  if (cursor) p.set('cursor', cursor);
+  return p;
+}
 
-        const tbody = $('rows');
-        tbody.innerHTML = '';
-        $('empty').hidden = list.length !== 0;
+async function loadBookings(more) {
+  const seq = ++S.bk.seq;
+  try {
+    const r = await api('GET', '/api/admin/booking/bookings?' + bkQuery(more ? S.bk.cursor : null));
+    if (seq !== S.bk.seq) return;
+    S.bk.items = more ? S.bk.items.concat(r.items || []) : (r.items || []);
+    S.bk.cursor = r.nextCursor || null;
+    S.bk.total = r.total ?? null;
+    renderBookings();
+  } catch (e) {
+    if (seq === S.bk.seq) banner(e.message);
+  }
+}
 
-        list.forEach(b => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td>
-              <div class="ref">${esc(b.ref)}</div>
-              <div class="sub">${esc(new Date(b.createdAt).toLocaleString('en-GB'))}</div>
-            </td>
-            <td>
-              <div>${esc(b.guest && b.guest.name)}</div>
-              <div class="sub">${esc(b.guest && b.guest.email)}</div>
-              <div class="sub">${esc(b.guest && b.guest.phone)}</div>
-            </td>
-            <td>
-              <div>${esc(fmtDate(b.checkIn))}</div>
-              <div class="sub">to ${esc(fmtDate(b.checkOut))} · ${esc(b.nights)} night${b.nights === 1 ? '' : 's'}</div>
-            </td>
-            <td>
-              <div>${esc(b.room)}</div>
-              <div class="sub">${esc(b.adults)} adults${b.children ? ', ' + esc(b.children) + ' children' : ''}</div>
-            </td>
-            <td>
-              <div class="amount">${esc(money(b.subtotal))}</div>
-              <div class="sub">${esc(b.paymentMethod)} · due now ${esc(money(b.dueNow))}</div>
-              <div class="sub">balance ${esc(money(b.balance))}</div>
-            </td>
-            <td><span class="pill ${statusClass(b.status)}">${esc(b.status)}</span></td>
-            <td>
-              <div class="row-actions">
-                <button type="button" data-act="confirm" data-ref="${esc(b.ref)}">Confirm</button>
-                <button type="button" data-act="cancel" data-ref="${esc(b.ref)}">Cancel</button>
-                <button type="button" data-act="delete" data-ref="${esc(b.ref)}" class="danger">Delete</button>
-              </div>
-            </td>`;
-          tbody.appendChild(tr);
-        });
-      }
+function renderBookings() {
+  const body = $('#bkRows');
+  if (!S.bk.items.length) {
+    body.innerHTML = '<tr><td colspan="7" class="muted" style="padding:28px;text-align:center">No bookings match these filters.</td></tr>';
+  } else {
+    body.innerHTML = S.bk.items.map(b => `
+      <tr class="row" data-ref="${esc(b.reference)}" tabindex="0">
+        <td><strong>${esc(b.reference)}</strong><br><small class="muted">${esc(fmtDateTime(b.createdAt))}</small></td>
+        <td>${esc(b.guest && b.guest.name)}<br><small class="muted">${esc(b.guest && b.guest.email)}</small></td>
+        <td>${esc(fmtDate(b.checkIn))}<br><small class="muted">to ${esc(fmtDate(b.checkOut))} &middot; ${esc(b.nights)} nights</small></td>
+        <td>${esc(b.rooms)} &times; ${esc(b.roomName)}</td>
+        <td>${statusChip(b.status)}</td>
+        <td class="num">${money(b.total)}</td>
+        <td class="num">${money(b.balance)}</td>
+      </tr>`).join('');
+  }
+  $('#bkCount').textContent = S.bk.total != null
+    ? `Showing ${S.bk.items.length} of ${S.bk.total}`
+    : `${S.bk.items.length} shown`;
+  $('#bkMore').hidden = !S.bk.cursor;
+}
 
-      $('rows').addEventListener('click', e => {
-        const btn = e.target.closest('button[data-act]');
-        if (!btn) return;
-        const ref = btn.dataset.ref;
-        const act = btn.dataset.act;
-        const list = load();
-        const idx = list.findIndex(b => b.ref === ref);
-        if (idx === -1) return;
-        if (act === 'delete') {
-          if (!confirm(`Delete booking ${ref}? This cannot be undone.`)) return;
-          list.splice(idx, 1);
-        } else if (act === 'confirm') {
-          list[idx].status = 'Confirmed';
-        } else if (act === 'cancel') {
-          list[idx].status = 'Cancelled';
-        }
-        save(list);
-        render();
-      });
+async function openBooking(ref) {
+  S.drawerRef = ref;
+  $('#drawer').hidden = false;
+  $('#scrim').hidden = false;
+  $('#dTitle').textContent = ref;
+  $('#dBody').innerHTML = '<p class="muted">Loading booking&hellip;</p>';
+  $('#dActions').innerHTML = '';
+  $('#dAudit').innerHTML = '';
+  $('#dErr').textContent = '';
+  $('#dReason').value = '';
+  try {
+    const b = await api('GET', `/api/admin/booking/bookings/${enc(ref)}`);
+    if (S.drawerRef !== ref) return;
+    renderDrawer(b);
+  } catch (e) {
+    if (S.drawerRef === ref) $('#dBody').innerHTML = `<p class="err">${esc(e.message)}</p>`;
+  }
+}
 
-      $('search').addEventListener('input', render);
-      $('status-filter').addEventListener('change', render);
-      $('refresh').addEventListener('click', render);
+function renderDrawer(b) {
+  const rows = [
+    ['Guest', b.guest && b.guest.name],
+    ['Email', b.guest && b.guest.email],
+    ['Phone', b.guest && b.guest.phone],
+    ['Stay', `${fmtDate(b.checkIn)} to ${fmtDate(b.checkOut)} \u00b7 ${b.nights} nights`],
+    ['Rooms', `${b.rooms} \u00d7 ${b.roomName}`],
+    ['Guests', `${b.adults} adults, ${b.children} children`],
+    ['Arrival', b.arrival],
+    ['Requests', (b.requests || []).join(', ')],
+    ['Dietary', b.dietary],
+    ['Notes', b.notes]
+  ];
+  $('#dBody').innerHTML = `
+    <p>${statusChip(b.status)}</p>
+    <dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v || '\u2014')}</dd>`).join('')}</dl>
+    <h3>Money</h3>
+    <dl class="kv">
+      <dt>Total</dt><dd>${money(b.total)}</dd>
+      <dt>Due at booking</dt><dd>${money(b.dueNow)}</dd>
+      <dt>Balance at hotel</dt><dd>${money(b.balance)}</dd>
+      <dt>Payment method</dt><dd>${esc(b.paymentMethod || '\u2014')}</dd>
+    </dl>`;
+  $('#dAudit').innerHTML = (b.audit || []).length
+    ? b.audit.map(a => `<li>${esc(fmtDateTime(a.at))} \u00b7 ${esc(a.by || 'system')} \u00b7 ${esc(a.action)}${a.note ? ' \u2014 ' + esc(a.note) : ''}</li>`).join('')
+    : '<li>No changes recorded.</li>';
+  renderActions(b);
+}
 
-      $('export').addEventListener('click', () => {
-        const all = load();
-        const head = ['Reference','Created','Status','Payment method','Receipt','Check-in','Check-out','Nights','Room','Rate','Subtotal','Due now','Balance','Adults','Children','Arrival','Guest','Email','Phone','Dietary','Requests','Notes'];
-        const rows = all.map(b => [
-          b.ref, b.createdAt, b.status, b.paymentMethod, b.receipt || '',
-          b.checkIn, b.checkOut, b.nights, b.room, b.rate, b.subtotal, b.dueNow, b.balance,
-          b.adults, b.children, b.arrival,
-          b.guest && b.guest.name, b.guest && b.guest.email, b.guest && b.guest.phone,
-          b.dietary, (b.requests || []).join('; '), b.notes
-        ]);
-        const csv = [head, ...rows].map(r => r.map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'racecourse-inn-bookings.csv';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      });
+function renderActions(b) {
+  const box = $('#dActions');
+  box.innerHTML = '';
+  const acts = b.allowedActions || [];
+  if (!acts.length) {
+    box.innerHTML = '<p class="muted">No actions are available for this booking.</p>';
+    return;
+  }
+  for (const a of acts) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn ' + (a.danger ? 'danger' : 'ghost');
+    btn.textContent = a.label;
+    btn.addEventListener('click', () => runAction(b, a));
+    box.append(btn);
+  }
+}
 
-      $('logout').addEventListener('click', () => {
-        sessionStorage.removeItem(ADMIN_PIN_KEY);
-        location.reload();
-      });
+async function runAction(b, a) {
+  const reason = $('#dReason').value.trim();
+  $('#dErr').textContent = '';
+  if (a.needsReason && reason.length < 3) {
+    $('#dErr').textContent = 'Add a short note or reason first.';
+    $('#dReason').focus();
+    return;
+  }
+  if (a.danger && !window.confirm(`${a.label} for booking ${b.reference}?`)) return;
+  $$('#dActions button').forEach(x => { x.disabled = true; });
+  try {
+    await api('POST', `/api/admin/booking/bookings/${enc(b.reference)}/actions`, { action: a.action, reason, version: b.version });
+    toast(`${a.label}: done`);
+    loadBookings(false);
+    await openBooking(b.reference);
+  } catch (e) {
+    if (S.drawerRef !== b.reference) return;
+    if (e.status === 409) {
+      $('#dErr').textContent = 'This booking changed while you were viewing it. The latest version is shown.';
+      await openBooking(b.reference);
+    } else {
+      $('#dErr').textContent = e.message;
+      $$('#dActions button').forEach(x => { x.disabled = false; });
+    }
+  }
+}
 
-      render();
-    })();
-  </script>
+function closeDrawer() {
+  S.drawerRef = null;
+  $('#drawer').hidden = true;
+  $('#scrim').hidden = true;
+}
+
+function bindBookings() {
+  let qTimer;
+  $('#bkQ').addEventListener('input', () => {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(() => loadBookings(false), 300);
+  });
+  ['#bkStatus', '#bkFrom', '#bkTo'].forEach(sel => $(sel).addEventListener('change', () => loadBookings(false)));
+  $('#bkReset').addEventListener('click', () => {
+    $('#bkQ').value = ''; $('#bkStatus').value = ''; $('#bkFrom').value = ''; $('#bkTo').value = '';
+    loadBookings(false);
+  });
+  $('#bkMore').addEventListener('click', () => loadBookings(true));
+
+  const tbody = $('#bkRows');
+  tbody.addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-ref]');
+    if (tr) openBooking(tr.dataset.ref);
+  });
+  tbody.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const tr = e.target.closest('tr[data-ref]');
+    if (tr) openBooking(tr.dataset.ref);
+  });
+
+  $('#dClose').addEventListener('click', closeDrawer);
+  $('#scrim').addEventListener('click', closeDrawer);
+}
+
+/* ------------------------------ Inventory ------------------------------ */
+async function loadInventory() {
+  const from = $('#invFrom').value, to = $('#invTo').value;
+  const box = $('#invBox');
+  if (!ISO.test(from) || !ISO.test(to) || to < from) {
+    box.innerHTML = '<p class="err" style="padding:16px">Choose a valid date range, with To on or after From.</p>';
+    return;
+  }
+  if (nightsBetween(from, to) + 1 > MAX_INVENTORY_NIGHTS) {
+    box.innerHTML = `<p class="err" style="padding:16px">The range can be at most ${MAX_INVENTORY_NIGHTS} nights.</p>`;
+    return;
+  }
+  const seq = ++S.inv.seq;
+  box.innerHTML = '<p class="muted" style="padding:16px">Loading&hellip;</p>';
+  try {
+    const r = await api('GET', `/api/admin/booking/inventory?from=${enc(from)}&to=${enc(to)}`);
+    if (seq !== S.inv.seq) return;
+    renderInventory(r);
+  } catch (e) {
+    if (seq === S.inv.seq) { box.innerHTML = ''; banner(e.message); }
+  }
+}
+
+function renderInventory(r) {
+  const types = r.roomTypes || [];
+  const days = r.days || [];
+  if (!days.length) { $('#invBox').innerHTML = '<p class="muted" style="padding:16px">No nights in this range.</p>'; return; }
+  const cell = c => {
+    if (!c) return '<td class="num muted">\u2014</td>';
+    if (c.closed) return '<td class="num"><span class="chip bad">Closed</span></td>';
+    return `<td class="num"><strong${c.free === 0 ? ' style="color:var(--bad)"' : ''}>${esc(c.free)}</strong> <span class="muted">of ${esc(c.total)} free</span></td>`;
+  };
+  $('#invBox').innerHTML = `
+    <table>
+      <thead><tr><th>Night of</th>${types.map(t => `<th class="num">${esc(t.name)}</th>`).join('')}</tr></thead>
+      <tbody>${days.map(d => `<tr><td>${esc(fmtDate(d.date))}</td>${types.map(t => cell(d.cells && d.cells[t.id])).join('')}</tr>`).join('')}</tbody>
+    </table>`;
+}
+
+function bindInventory() {
+  $('#invFrom').addEventListener('change', loadInventory);
+  $('#invTo').addEventListener('change', loadInventory);
+  $('#invRefresh').addEventListener('click', loadInventory);
+}
+
+/* ------------------------------ Views and polling ------------------------------ */
+function showView(name) {
+  S.view = name;
+  $$('.side button').forEach(b => b.setAttribute('aria-current', b.dataset.view === name ? 'page' : 'false'));
+  $$('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== name; });
+  banner('');
+  if (name === 'bookings') loadBookings(false);
+  if (name === 'inventory') loadInventory();
+  if (name === 'rooms' && !S.roomsLoaded) loadRooms();
+  if (['hotel', 'rules', 'policy'].includes(name) && !S.settingsLoaded) {
+    loadSettings().catch(e => banner(e.message));
+  }
+}
+
+function refreshCurrent() {
+  if (!S.token) return;
+  if (S.view === 'bookings' && !S.drawerRef) loadBookings(false);
+  if (S.view === 'inventory') loadInventory();
+}
+function startPolling() {
+  stopPolling();
+  S.pollTimer = setInterval(() => { if (!document.hidden) refreshCurrent(); }, 60000);
+}
+function stopPolling() {
+  clearInterval(S.pollTimer);
+  S.pollTimer = null;
+}
+
+/* ------------------------------ Wiring ------------------------------ */
+$$('.side button').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#loginErr');
+  err.hidden = true;
+  const email = $('#lEmail').value.trim();
+  const password = $('#lPass').value;
+  const remember = $('#lRemember').checked;
+  if (!email || !password) {
+    err.textContent = 'Enter your email and password.';
+    err.hidden = false;
+    return;
+  }
+  const btn = $('#loginBtn');
+  btn.disabled = true;
+  try {
+    const r = await api('POST', '/api/admin/login', { email, password, remember }, { noAuth: true });
+    S.token = r.token;
+    S.admin = r.admin;
+    saveToken(r.token, remember);
+    $('#lPass').value = '';
+    await enterApp();
+  } catch (ex) {
+    err.textContent = ex.message || 'Sign in failed. Check your details and try again.';
+    err.hidden = false;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('#logout').addEventListener('click', async () => {
+  try { await api('POST', '/api/admin/logout', {}, { noAuth: true }); } catch {}
+  signedOut();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#drawer').hidden) closeDrawer();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshCurrent(); });
+
+bindSettingsForms();
+bindRooms();
+bindBookings();
+bindInventory();
+
+/* ------------------------------ Boot ------------------------------ */
+(async function boot() {
+  const tok = readToken();
+  if (!tok) { showLogin(); return; }
+  S.token = tok;
+  try {
+    const r = await api('GET', '/api/admin/me');
+    S.admin = r.admin;
+    await enterApp();
+  } catch {
+    signedOut();
+  }
+})();
+
+})();
+</script>
 </body>
 </html>

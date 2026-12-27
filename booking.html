@@ -1130,10 +1130,10 @@
           rooms: S.roomCount,
           adults: S.adults,
           children: S.children,
-          arrival: { slot: S.arrival, details: S.arrivalDetails },
-          requests: S.requests,
-          guest: { name: S.name, email: S.email, phone: { countryCode: S.countryCode, number: S.phone.replace(/\D/g, '') } },
-          dietary: { type: S.dietary, other: S.dietaryOther },
+          arrival: [labelOf(CFG.arrivalSlots, S.arrival), S.arrivalDetails].filter(Boolean).join(', '),
+          requests: S.requests.map(v => labelOf(CFG.requestOptions, v)),
+          guest: { name: S.name, email: S.email, phone: `${S.countryCode} ${S.phone.replace(/\D/g, '')}` },
+          dietary: [labelOf(CFG.dietaryOptions, S.dietary), S.dietaryOther].filter(Boolean).join(', '),
           notes: S.notes,
           paymentMethod: S.payment,
           consents: { terms: S.agree, privacy: S.privacy }
@@ -1247,6 +1247,7 @@
          CONFIRMATION
          ====================================================================== */
       const STATUS = {
+        cancelled: { eyebrow: 'Booking cancelled', text: () => 'This booking has been cancelled.' },
         confirmed:        { eyebrow: 'Booking confirmed', text: b => b.balance > 0 ? `Your room is confirmed. The balance of ${money(b.balance)} is payable at the hotel.` : 'Your room is confirmed.' },
         paid:             { eyebrow: 'Payment received', text: b => b.balance > 0 ? `We have received ${money(b.dueNow)}. The balance of ${money(b.balance)} is payable at the hotel.` : `We have received ${money(b.dueNow)}. Your payment is complete.` },
         pending_payment:  { eyebrow: 'Payment pending', text: b => `We have not yet received your payment of ${money(b.dueNow)}. Your booking is confirmed once payment succeeds, and we will email you then.` },
@@ -1267,6 +1268,8 @@
         $('confirm-eyebrow').textContent = copy.eyebrow;
         $('confirm-title').textContent = first ? `Thank you, ${first}` : 'Thank you';
         $('confirm-text').textContent = `${plural(b.nights, 'night')} \u00b7 ${plural(b.rooms, 'room')} of ${b.roomName} \u00b7 ${fmtDate(b.checkIn)} to ${fmtDate(b.checkOut)}. ${copy.text(b)}`;
+        const h = CFG.hotel;
+        if (h.checkInFrom && h.checkOutBy) $('confirm-text').textContent += ` Check-in from ${h.checkInFrom}, check-out by ${h.checkOutBy}.`;
         $('confirm-ref').textContent = b.reference;
         $('bk-confirm').hidden = false;
         $('bk-confirm').focus({ preventScroll: false });
@@ -1356,6 +1359,63 @@
       /* ======================================================================
          INIT
          ====================================================================== */
+      const visibleRooms = list => list.filter(r => r.active !== false)
+        .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+      const labelOf = (list, v) => (list.find(x => x.value === v) || {}).label || v;
+      const signature = (c, r, p) => { const { csrfToken, ...rest } = c; return JSON.stringify([rest, r, p]); };
+      let lastSync = '';
+
+      function renderHotel() {
+        const h = CFG.hotel;
+        const address = document.querySelector('footer .footer-grid p');
+        if (h.address && address) address.textContent = h.address;
+        $('confirm-call').href = h.phone ? 'tel:' + String(h.phone).replace(/\s+/g, '') : 'contact.html';
+      }
+
+      async function syncWithAdmin() {
+        if (document.hidden || !CFG || S.submitting || $('bk-layout').hidden) return;
+        try {
+          const [cfg, rooms, policy] = await Promise.all([
+            api('GET', '/booking/config'), api('GET', '/booking/rooms'), api('GET', '/booking/policy')
+          ]);
+          if (S.submitting) return;
+          CSRF = cfg.csrfToken || CSRF;
+          const list = visibleRooms(rooms);
+          const sig = signature(cfg, list, policy);
+          if (sig !== lastSync) { applyChanges(cfg, list, policy); lastSync = sig; }
+          S.avail = null;
+          S.quote = null;
+          refresh();
+        } catch (_) { /* keep what is on screen and try again later */ }
+      }
+
+      function applyChanges(cfg, list, policy) {
+        const keep = { country: $('country').value, arrival: $('arrival').value, dietary: $('dietary').value, requests: S.requests };
+        const policyChanged = JSON.stringify(policy) !== JSON.stringify(POLICY);
+        CFG = cfg; ROOMS = list; POLICY = policy;
+        MONEY = new Intl.NumberFormat('en-GB', { style: 'currency', currency: CFG.hotel.currency, maximumFractionDigits: 0 });
+
+        const roomGone = !ROOMS.some(r => r.id === S.roomId);
+        if (roomGone) {
+          S.roomId = ROOMS.length ? ROOMS[0].id : '';
+          if (S.step > 1) showStep(1, false);
+          $('room-err').textContent = 'That room type is no longer offered. Please check your choice.';
+        }
+        renderSetupForms(); renderHotel(); renderRoomCards(); renderPolicy();
+
+        for (const id of ['country', 'arrival', 'dietary']) {
+          if ([...$(id).options].some(o => o.value === keep[id])) $(id).value = keep[id];
+        }
+        $$('input[name="req"]').forEach(i => { i.checked = keep.requests.includes(i.value); });
+        if (!methodOf(S.payment)) S.payment = CFG.paymentMethods[0] ? CFG.paymentMethods[0].code : '';
+        const pay = document.querySelector(`input[name="pay"][value="${CSS.escape(S.payment)}"]`);
+        if (pay) pay.checked = true;
+        if (policyChanged) {
+          $('agree').checked = false;
+          $('agree-err').textContent = 'The cancellation policy was updated. Please read it again.';
+        }
+      }
+
       async function load() {
         $('booking-error').hidden = true;
         $('booking-loading').hidden = false;
@@ -1367,7 +1427,7 @@
           ]);
           CFG = cfg;
           CSRF = cfg.csrfToken || '';
-          ROOMS = rooms;
+          ROOMS = visibleRooms(rooms);
           POLICY = policy;
           MONEY = new Intl.NumberFormat('en-GB', { style: 'currency', currency: CFG.hotel.currency, maximumFractionDigits: 0 });
         } catch (err) {
@@ -1375,6 +1435,8 @@
           return;
         }
 
+        renderHotel();
+        lastSync = signature(CFG, ROOMS, POLICY);
         if (await handleReturn()) return;
 
         // Reset transient state so a retry after a partial load is clean.
@@ -1448,6 +1510,8 @@
           onFieldChange();
         });
 
+        document.addEventListener('visibilitychange', syncWithAdmin);
+        setInterval(syncWithAdmin, 60000);
         $('add-cal').addEventListener('click', addToCalendar);
         $('booking-retry').addEventListener('click', load);
       }

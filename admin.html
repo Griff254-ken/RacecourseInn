@@ -136,6 +136,7 @@
       <button type="button" data-view="bookings" aria-current="page">Bookings</button>
       <button type="button" data-view="inventory" aria-current="false">Inventory</button>
       <button type="button" data-view="rooms" aria-current="false">Room types</button>
+      <button type="button" data-view="units" aria-current="false">Hotel rooms</button>
       <button type="button" data-view="hotel" aria-current="false">Hotel details</button>
       <button type="button" data-view="rules" aria-current="false">Booking rules</button>
       <button type="button" data-view="policy" aria-current="false">Cancellation policy</button>
@@ -178,6 +179,23 @@
         </div>
       </section>
 
+      <!-- HOTEL ROOMS (individual rooms) -->
+      <section data-panel="units" hidden>
+        <h1>Hotel rooms</h1>
+        <p class="sub">Add each room in the hotel by its number and type. Room counts for each type come from this list, so online availability follows it. Rooms marked out of service are not sold.</p>
+        <div class="split">
+          <div class="card">
+            <button class="btn ghost sm" id="unitNew" type="button" style="margin-bottom:12px">Add a room</button>
+            <div class="tablewrap" id="unitTable"></div>
+          </div>
+          <form class="card" id="unitForm" novalidate>
+            <h3 id="unitFormTitle" style="margin-top:0"></h3>
+            <div class="grid2" data-fields></div>
+            <div class="actions"><button class="btn" type="submit">Save room</button></div>
+          </form>
+        </div>
+      </section>
+
       <!-- INVENTORY -->
       <section data-panel="inventory" hidden>
         <h1>Inventory</h1>
@@ -193,7 +211,7 @@
       <!-- ROOM TYPES -->
       <section data-panel="rooms" hidden>
         <h1>Room types</h1>
-        <p class="sub">Changes reach guests on the next page load. Date-specific rates and blackouts are not on this page yet.</p>
+        <p class="sub">Set each type's name, description, rate and occupancy. The number of rooms of each type is counted from Hotel rooms. Changes reach guests on the next page load. Date-specific rates and blackouts are not on this page yet.</p>
         <div class="split">
           <div class="card">
             <button class="btn ghost sm" id="roomNew" type="button" style="margin-bottom:12px">Add room type</button>
@@ -313,7 +331,7 @@ const ROOM_FIELDS = [
   { key: 'description', label: 'Description', type: 'textarea', rows: 3, full: true },
   { key: 'amenities', label: 'Amenities', type: 'list', hint: 'One per line', full: true, rows: 4 },
   { key: 'rate', label: 'Nightly rate', type: 'number', min: 0 },
-  { key: 'totalUnits', label: 'Rooms of this type', type: 'number', min: 0 },
+  { key: 'totalUnits', label: 'Rooms of this type', type: 'number', min: 0, derived: true, hint: 'Counted from Hotel rooms' },
   { key: 'maxAdults', label: 'Maximum adults', type: 'number', min: 1 },
   { key: 'maxChildren', label: 'Maximum children', type: 'number', min: 0 },
   { key: 'active', label: 'Show for online booking', type: 'bool', full: true }
@@ -332,7 +350,10 @@ const S = {
   bk: { items: [], cursor: null, total: null, seq: 0 },
   inv: { seq: 0 },
   drawerRef: null,
-  pollTimer: null
+  pollTimer: null,
+  units: [],
+  unitsLoaded: false,
+  unitCur: null                        // hotel room being edited, or null for a new one
 };
 
 /* ------------------------------ Helpers ------------------------------ */
@@ -476,6 +497,11 @@ function fieldHTML(f, v, locked) {
   const hint = f.hint ? `<small class="hint">${esc(f.hint)}</small>` : '';
   const err = `<span class="err" data-err="${esc(f.key)}"></span>`;
   const dis = locked ? ' disabled' : '';
+  if (f.type === 'select') {
+    const opts = (typeof f.options === 'function' ? f.options() : (f.options || []))
+      .map(o => `<option value="${esc(o.value)}"${String(o.value) === String(v ?? '') ? ' selected' : ''}>${esc(o.label)}</option>`).join('');
+    return `<label class="lbl${f.full ? ' full' : ''}">${span}<select class="inp" name="${esc(f.key)}"${dis}>${opts}</select>${hint}${err}</label>`;
+  }
   if (f.type === 'bool') {
     return `<label class="check full"><input type="checkbox" name="${esc(f.key)}"${v ? ' checked' : ''}${dis}><span>${esc(f.label)}</span></label>${err}`;
   }
@@ -494,7 +520,7 @@ function fieldHTML(f, v, locked) {
 }
 
 function renderFields(container, fields, values = {}, locked = []) {
-  container.innerHTML = fields.map(f => fieldHTML(f, values[f.key], locked.includes(f.key))).join('');
+  container.innerHTML = fields.map(f => fieldHTML(f, values[f.key], locked.includes(f.key) || !!f.derived)).join('');
 }
 
 function readForm(form, fields, skip = []) {
@@ -587,13 +613,16 @@ function bindSettingsForms() {
 }
 
 /* ------------------------------ Room types ------------------------------ */
-async function loadRooms(selectId) {
-  const first = !S.roomsLoaded;
-  let rooms;
-  try { rooms = await api('GET', '/api/admin/booking/rooms'); }
-  catch (e) { banner(e.message); return; }
+async function fetchRooms() {
+  const rooms = await api('GET', '/api/admin/booking/rooms');
   S.rooms = Array.isArray(rooms) ? rooms : [];
   S.roomsLoaded = true;
+}
+
+async function loadRooms(selectId) {
+  const first = !S.roomsLoaded;
+  try { await fetchRooms(); }
+  catch (e) { banner(e.message); return; }
   const want = selectId !== undefined ? selectId : (S.roomCur ? S.roomCur.id : (first && S.rooms.length ? S.rooms[0].id : null));
   openRoomForm(S.rooms.find(r => r.id === want) || null);
 }
@@ -630,13 +659,94 @@ function bindRooms() {
     const form = e.currentTarget;
     const room = S.roomCur;
     const res = room
-      ? await saveForm(form, ROOM_FIELDS, { method: 'PUT', path: `/api/admin/booking/rooms/${enc(room.id)}`, version: room.version, skip: ['id'] })
-      : await saveForm(form, ROOM_FIELDS, { method: 'POST', path: '/api/admin/booking/rooms' });
+      ? await saveForm(form, ROOM_FIELDS, { method: 'PUT', path: `/api/admin/booking/rooms/${enc(room.id)}`, version: room.version, skip: ['id', 'totalUnits'] })
+      : await saveForm(form, ROOM_FIELDS, { method: 'POST', path: '/api/admin/booking/rooms', skip: ['totalUnits'] });
     if (res.ok) {
       await loadRooms(res.saved.id);
     } else if (res.conflict) {
       await loadRooms(room ? room.id : null);
     }
+  });
+}
+
+/* ------------------------------ Hotel rooms (individual rooms) ------------------------------ */
+const UNIT_STATUS = {
+  available:      { label: 'Available',      tone: 'ok' },
+  out_of_service: { label: 'Out of service', tone: 'bad' }
+};
+
+const UNIT_FIELDS = [
+  { key: 'number', label: 'Room number', type: 'text', hint: 'As shown on the door. Must be unique.' },
+  { key: 'roomTypeId', label: 'Room type', type: 'select', options: () => S.rooms.map(r => ({ value: r.id, label: r.name })) },
+  { key: 'floor', label: 'Floor', type: 'text' },
+  { key: 'status', label: 'Status', type: 'select', options: () => Object.entries(UNIT_STATUS).map(([value, m]) => ({ value, label: m.label })) },
+  { key: 'notes', label: 'Internal notes', type: 'textarea', rows: 3, full: true }
+];
+
+async function fetchUnits() {
+  const units = await api('GET', '/api/admin/booking/units');
+  S.units = Array.isArray(units) ? units : [];
+  S.unitsLoaded = true;
+}
+
+async function loadUnits(selectId) {
+  try {
+    await fetchRooms();
+    await fetchUnits();
+  } catch (e) {
+    banner(e.message);
+    return;
+  }
+  const want = selectId !== undefined ? selectId : (S.unitCur ? S.unitCur.id : null);
+  openUnitForm(S.units.find(u => u.id === want) || null);
+}
+
+function renderUnitTable() {
+  const box = $('#unitTable');
+  if (!S.units.length) {
+    box.innerHTML = '<p class="muted" style="padding:18px">No hotel rooms added yet. Add each room by its number, starting with the first room.</p>';
+    return;
+  }
+  const rows = [...S.units].sort((a, b) => String(a.number).localeCompare(String(b.number), undefined, { numeric: true }));
+  box.innerHTML = `<table>
+    <thead><tr><th>Room</th><th>Type</th><th>Floor</th><th>Status</th></tr></thead>
+    <tbody>${rows.map(u => {
+      const st = UNIT_STATUS[u.status] || { label: u.status, tone: 'muted' };
+      const current = S.unitCur && S.unitCur.id === u.id;
+      return `<tr class="row" data-id="${esc(u.id)}" tabindex="0"${current ? ' aria-selected="true"' : ''}>
+        <td><strong>${esc(u.number)}</strong></td>
+        <td>${esc(u.roomTypeName || '')}</td>
+        <td>${esc(u.floor || '\u2014')}</td>
+        <td><span class="chip ${st.tone}">${esc(st.label)}</span></td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
+function openUnitForm(unit) {
+  S.unitCur = unit || null;
+  $('#unitFormTitle').textContent = unit ? `Room ${unit.number}` : 'Add a hotel room';
+  renderFields($('#unitForm [data-fields]'), UNIT_FIELDS, unit || {});
+  clearErrors($('#unitForm'));
+  if (!unit && !S.rooms.length) banner('Add a room type first, on the Room types page.', 'warn');
+  renderUnitTable();
+}
+
+function bindUnits() {
+  $('#unitTable').addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-id]');
+    if (tr) openUnitForm(S.units.find(u => u.id === tr.dataset.id) || null);
+  });
+  $('#unitNew').addEventListener('click', () => openUnitForm(null));
+  $('#unitForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const unit = S.unitCur;
+    const res = unit
+      ? await saveForm(form, UNIT_FIELDS, { method: 'PUT', path: `/api/admin/booking/units/${enc(unit.id)}`, version: unit.version })
+      : await saveForm(form, UNIT_FIELDS, { method: 'POST', path: '/api/admin/booking/units' });
+    if (res.ok) await loadUnits(res.saved.id);
+    else if (res.conflict) await loadUnits(unit ? unit.id : null);
   });
 }
 
@@ -866,6 +976,7 @@ function showView(name) {
   if (name === 'bookings') loadBookings(false);
   if (name === 'inventory') loadInventory();
   if (name === 'rooms' && !S.roomsLoaded) loadRooms();
+  if (name === 'units' && !S.unitsLoaded) loadUnits();
   if (['hotel', 'rules', 'policy'].includes(name) && !S.settingsLoaded) {
     loadSettings().catch(e => banner(e.message));
   }
@@ -929,6 +1040,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 
 bindSettingsForms();
 bindRooms();
+bindUnits();
 bindBookings();
 bindInventory();
 

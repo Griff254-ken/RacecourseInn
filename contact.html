@@ -20,7 +20,7 @@
         <li><a href="rooms.html">Rooms</a></li>
         <li><a href="dining.html">Dining</a></li>
         <li><a href="location.html">Location</a></li>
-        <li><a href="contact.html">Contact</a></li>
+        <li><a href="contact.html" aria-current="page">Contact</a></li>
         <li><a href="booking.html" class="btn btn-outline nav-cta">Reserve</a></li>
       </ul>
       <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
@@ -39,25 +39,40 @@
     <section style="padding-top:0">
       <div class="container contact-grid">
         <div class="contact-info reveal">
-          <div class="info-item"><strong>Address</strong><span>Kisumu Road, Eldoret, Kenya</span></div>
-          <div class="info-item"><strong>Telephone</strong><span>+254 721 865 906</span><small>Alternate listing: +254 703 826 348</small></div>
-          <div class="info-item"><strong>Email</strong><span>reservations@example.com</span><small>Replace with the hotel's email</small></div>
-          <div class="info-item"><strong>Front desk</strong><span>Open 24 hours</span></div>
+          <div class="info-item">
+            <strong>Address</strong>
+            <span>Kisumu Road, Eldoret, Kenya</span>
+          </div>
+          <div class="info-item">
+            <strong>Telephone</strong>
+            <span><a href="tel:+254721865906">+254 721 865 906</a></span>
+            <small>Alternate listing: <a href="tel:+254703826348">+254 703 826 348</a></small>
+          </div>
+          <div class="info-item">
+            <strong>Email</strong>
+            <span><a href="mailto:racecourseinnhotel254@gmail.com">racecourseinnhotel254@gmail.com</a></span>
+            <small>We reply within one business day.</small>
+          </div>
+          <div class="info-item">
+            <strong>Front desk</strong>
+            <span>Open 24 hours</span>
+          </div>
         </div>
-        <form class="stack reveal" id="contact-form">
+
+        <form class="stack reveal" id="contact-form" action="mailto:racecourseinnhotel254@gmail.com" method="post" enctype="text/plain">
           <div class="form-row">
             <div class="fld">
               <label for="c-name">Full name</label>
-              <input class="inp" id="c-name" type="text" required autocomplete="name">
+              <input class="inp" id="c-name" name="name" type="text" required autocomplete="name" placeholder="Your full name">
             </div>
             <div class="fld">
               <label for="c-email">Email</label>
-              <input class="inp" id="c-email" type="email" required autocomplete="email">
+              <input class="inp" id="c-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
             </div>
           </div>
           <div class="fld">
             <label for="c-msg">Message</label>
-            <textarea class="inp" id="c-msg" required></textarea>
+            <textarea class="inp" id="c-msg" name="message" required placeholder="Tell us about your stay — dates, number of guests, any questions."></textarea>
           </div>
           <div>
             <button class="btn btn-gold" type="submit">Send Enquiry</button>
@@ -88,7 +103,8 @@
           <h4>Visit</h4>
           <ul>
             <li>Kisumu Road, Eldoret</li>
-            <li>+254 721 865 906</li>
+            <li><a href="tel:+254721865906">+254 721 865 906</a></li>
+            <li><a href="mailto:racecourseinnhotel254@gmail.com">racecourseinnhotel254@gmail.com</a></li>
             <li><a href="chat.html">Chat with us</a></li>
           </ul>
         </div>

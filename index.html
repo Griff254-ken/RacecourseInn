@@ -10,7 +10,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
   <style>
     /* ==================================================================
        TOKENS
@@ -137,7 +136,7 @@
     }
 
     /* ==================================================================
-       HERO: full-bleed photography, centred copy (after the Kempinski style)
+       HERO: full-bleed photography, centred copy
        ================================================================== */
     .hero {
       position: relative;
@@ -435,9 +434,6 @@
 
     <!-- ============================================================
          HERO: full-bleed photographs with centred copy.
-         Each slide shows its photograph when the file exists in
-         images/. If the file is missing, the slide shows a plain
-         dark tone instead, and no file name is shown to guests.
          ============================================================ -->
     <section class="hero" id="home" aria-label="Racecourse Inn Hotel">
       <div class="slideshow" id="slideshow" aria-roledescription="carousel" aria-label="Racecourse Inn Hotel photographs">
@@ -640,7 +636,6 @@
     <span>Chat with us</span>
   </a>
 
-  <script src="script.js"></script>
   <script>
     (function () {
       'use strict';
@@ -649,7 +644,6 @@
       /* ==================================================================
          MOBILE MENU
          The menu is hidden on phones by CSS. Clicking the button opens it.
-         If script.js already toggles the menu, this does nothing extra.
          ================================================================== */
       function initMenu() {
         const btn = document.querySelector('.menu-btn');
@@ -677,8 +671,7 @@
 
       /* ==================================================================
          QUICK BOOKING
-         Room types come from the backend (GET /booking/rooms), the same
-         source as the booking page. If the request fails, only "Any room" shows.
+         Room types come from the backend (GET /api/booking/rooms).
          ================================================================== */
       async function populateRooms() {
         const sel = $('qb-room');
@@ -731,10 +724,6 @@
 
       /* ==================================================================
          SLIDESHOW
-         - 5s per slide, 1.2s cross-fade
-         - Pauses on hover, focus, hidden tab, or the pause button
-         - Swipe on touch, arrow keys when focused
-         - Respects prefers-reduced-motion (does not auto-advance)
          ================================================================== */
       function initSlideshow() {
         const root = $('slideshow');
